@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IONE NAIL 会员管理系统</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf6f3;--card:#fff;--ink:#2b2523;--muted:#8a7f7a;--line:#ece4df;
+  --accent:#b9707a;--accent-d:#9a5560;--accent-l:#f6e6e8;--cream:#fff7d6;
+  --green:#3f8a66;--red:#c2483f;--amber:#b7791f;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:20px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:18px;letter-spacing:.5px;white-space:nowrap}
+.nav{display:flex;gap:4px;flex:1}
+.nav a{padding:7px 14px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:500}
+.nav a.on{background:var(--accent-l);color:var(--accent-d)}
+.banner{background:#fff3e0;color:#8a5a00;padding:8px 24px;font-size:13px;display:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 24px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.stat .l{color:var(--muted);font-size:12px}
+.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .s{font-size:12px;color:var(--muted)}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 24px 40px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.side-h{padding:12px;display:flex;gap:8px;border-bottom:1px solid var(--line)}
+.side-h input,.inp{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:none;min-width:0;background:#fff}
+.side-h input:focus,.inp:focus{border-color:var(--accent)}
+.list{max-height:calc(100vh - 260px);overflow:auto}
+.mi{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.mi:hover{background:#fcf8f6}
+.mi.on{background:var(--accent-l)}
+.mi .n{font-weight:500}
+.mi .p{color:var(--muted);font-size:12px}
+.mi .b{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.mi .b.low{color:var(--red)}
+.mi .d{font-size:12px;color:var(--muted);text-align:right}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.btn{padding:8px 14px;border-radius:10px;font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--accent);color:#fff}.btn.pri:hover{background:var(--accent-d)}
+.btn.sec{background:#fff;border:1px solid var(--line)}.btn.sec:hover{border-color:var(--accent);color:var(--accent)}
+.btn.grn{background:var(--green);color:#fff}
+.btn.dng{color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card-title{text-align:center;font-weight:700;font-size:18px;padding:14px;border-bottom:1px solid var(--line)}
+.ch{display:grid;grid-template-columns:1.3fr 1fr 1fr;background:var(--cream);border-bottom:1px solid var(--line)}
+.ch>div{padding:12px 16px;border-right:1px solid var(--line)}
+.ch>div:last-child{border-right:none}
+.ch .l{font-size:12px;color:var(--muted)}
+.ch .v{font-weight:700;font-size:15px}
+.balance-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.bal{font-size:13px;color:var(--muted)}
+.bal b{font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.note{padding:8px 16px;font-size:13px;color:var(--accent-d);background:#fdf4f5;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;font-size:12px;color:var(--muted);text-align:center;padding:10px 8px;border-bottom:1px solid var(--line);background:#fcfaf9;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}
+td.date{text-align:right;font-weight:700;width:70px}
+td.item,th.l,td.l{text-align:left}
+td.r,th.r{text-align:right}
+tr.rc td{background:#f3faf6}
+tr:hover td .x{opacity:1}
+.x{opacity:0;color:var(--muted);padding:2px 6px;border-radius:6px;font-size:12px}
+.x:hover{color:var(--red);background:#fdecea}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--accent-l);color:var(--accent-d);margin-left:4px}
+.tag.g{background:#e3f3ea;color:var(--green)}
+.tag.a{background:#fdf1dc;color:var(--amber)}
+.tag.r{background:#fdecea;color:var(--red)}
+.sub{color:var(--muted);font-size:12px}
+.lnk{color:var(--accent-d);cursor:pointer;font-weight:500}
+.lnk:hover{text-decoration:underline}
+.placeholder{padding:80px 20px;text-align:center;color:var(--muted)}
+/* admin */
+.admin{padding:16px 24px 40px}
+.subnav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.subnav a{padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--ink);font-size:13px}
+.subnav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{padding:5px 12px;border-radius:8px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.filters input[type=date]{border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.box h4{font-size:14px;margin-bottom:2px}
+.box .cap{font-size:12px;color:var(--muted);margin-bottom:12px}
+.box-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
+.hb{display:grid;grid-template-columns:76px 1fr 64px;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.hb .track{height:14px;background:transparent;position:relative}
+.hb .fill{height:14px;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+.hb .num{text-align:right;font-variant-numeric:tabular-nums}
+.mini td,.mini th{padding:8px 6px;font-size:13px}
+.set-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.set-row .inp{flex:1}
+.set-row .inp.price{flex:0 0 100px}
+textarea.inp{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:12px}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(40,30,28,.35);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:420px;padding:20px;max-height:90vh;overflow:auto}
+.modal h3{font-size:17px;margin-bottom:14px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;outline:none;background:#fff}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);padding:4px 10px;border-radius:20px;font-size:13px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.calc{background:#fcf8f6;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.calc b{font-variant-numeric:tabular-nums}
+.mf{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+.back{display:none}
+.view{display:none}.view.on{display:block}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr);padding:12px 12px 0}
+  .wrap{grid-template-columns:1fr;padding:12px}
+  .admin{padding:12px}
+  .top{padding:10px 12px;gap:10px}
+  .brand{font-size:15px}
+  .top .btn.pri{padding:7px 10px}
+  .nav a{padding:6px 10px}
+  .wrap.detail .side{display:none}
+  .wrap:not(.detail) .main{display:none}
+  .back{display:inline-block}
+  .list{max-height:none}
+  .ch{grid-template-columns:1fr 1fr}
+  .ch>div:first-child{grid-column:1/-1;border-right:none;border-bottom:1px solid var(--line)}
+  .x{opacity:1}
+  td,th{padding:8px 4px;font-size:13px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">IONE NAIL</div>
+  <nav class="nav"><a href="#" id="navM">会员</a><a href="#admin" id="navA">总后台</a></nav>
+  <button class="btn pri" onclick="openMember()">+ 新增会员</button>
+  <button class="btn sec" id="logoutBtn" style="display:none" onclick="logout()">退出</button>
+</div>
+<div class="banner" id="banner"></div>
+
+<!-- ============ MEMBERS VIEW ============ -->
+<section class="view" id="vMembers">
+<div class="stats">
+  <div class="stat"><div class="l">会员数</div><div class="v" id="sMembers">–</div></div>
+  <div class="stat"><div class="l">会员卡总余额</div><div class="v" id="sBal">–</div></div>
+  <div class="stat"><div class="l">今日消费（折后）</div><div class="v" id="sToday">–</div></div>
+  <div class="stat"><div class="l">本月消费（折后）</div><div class="v" id="sCs">–</div></div>
+</div>
+<div class="wrap" id="wrap">
+  <div class="panel side">
+    <div class="side-h"><input id="q" placeholder="搜索姓名 / 电话" oninput="renderList()"></div>
+    <div class="list" id="list"><div class="empty">加载中…</div></div>
+  </div>
+  <div class="panel main" id="main"><div class="placeholder">从左侧选择会员，或点击右上角「新增会员」</div></div>
+</div>
+</section>
+
+<!-- ============ ADMIN VIEW ============ -->
+<section class="view admin" id="vAdmin">
+  <div class="subnav">
+    <a href="#admin" data-t="admin">经营概览</a>
+    <a href="#admin-members" data-t="admin-members">会员分析</a>
+    <a href="#admin-flow" data-t="admin-flow">全部流水</a>
+    <a href="#admin-settings" data-t="admin-settings">店铺设置</a>
+  </div>
+  <div id="adminBody"></div>
+</section>
+
+<div id="login" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:50;align-items:center;justify-content:center;padding:16px">
+  <form class="modal" style="max-width:360px" onsubmit="doLogin(event)">
+    <h3 style="text-align:center;font-size:20px">IONE NAIL</h3>
+    <div class="sub" style="text-align:center;margin:-8px 0 16px">会员管理系统 · 店铺登录</div>
+    <div class="f"><label>邮箱</label><input id="lgEmail" type="email" autocomplete="username" required></div>
+    <div class="f"><label>密码</label><input id="lgPwd" type="password" autocomplete="current-password" required></div>
+    <div id="loginErr" style="color:var(--red);font-size:13px;min-height:18px;margin-bottom:6px"></div>
+    <button class="btn pri" id="lgBtn" style="width:100%;padding:11px">登录</button>
+  </form>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_SETTINGS={items:[{name:'美甲',price:''},{name:'美睫',price:''},{name:'美足',price:''},{name:'手部护理',price:''},{name:'脚部护理',price:''},{name:'卸甲',price:''},{name:'修补',price:''}],staff:[],lowBalance:300,sleepDays:45};
+let db=null, mode='loading', members=[], txns=[], settings={...DEFAULT_SETTINGS}, selId=null, readOnly=false;
+let range={k:'month',from:'',to:''}, flowF={type:'all',q:'',staff:''}, trendMetric='consume';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>{n=Math.round((+n||0)*100)/100;return (Number.isInteger(n)?n:n.toFixed(2).replace(/0$/,'')).toString()};
+const fmtMoney=n=>'¥'+money(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const shortDate=s=>{if(!s)return'';const p=s.split('-');return (+p[1])+'.'+(+p[2])};
+const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const sumExpr=s=>String(s||'').split(/[+＋]/).reduce((a,x)=>{const m=x.match(/-?\d+(\.\d+)?/);return a+(m?parseFloat(m[0]):0)},0);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function banner(t){const b=$('banner');b.textContent=t||'';b.style.display=t?'block':'none'}
+const CN=['','一','二','三','四','五','六','七','八','九'];
+const discLabel=d=>{d=+d;if(!d||d>=1)return'无折扣';const z=Math.round(d*100);return z%10===0?CN[z/10]+'折':CN[Math.floor(z/10)]+CN[z%10]+'折'};
+const memberName=id=>(members.find(m=>m.id===id)||{}).name||'(已删除)';
+
+/* ---------- storage (Supabase) ---------- */
+let sb=null, reloadT=null;
+const LS='ione_nail_v1';
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');members=d.members||[];txns=d.txns||[];if(d.settings)settings={...DEFAULT_SETTINGS,...d.settings}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({members,txns,settings}))}catch(e){}}
+async function write(fn){
+  try{const r=await fn();if(r&&r.error)throw r.error}
+  catch(e){console.error(e);toast(/JWT|auth|permission|policy/i.test(e.message||'')?'登录已过期，请重新登录':'保存失败，请检查网络后重试');throw e}
+}
+async function upsert(col,id,data){
+  if(mode!=='sb'){return}
+  await write(()=>sb.from('docs').upsert({col,id,data,updated_at:new Date().toISOString()}));
+}
+async function remove(col,id){await write(()=>sb.from('docs').delete().eq('col',col).eq('id',id))}
+function applyLocal(col,id,data){
+  if(col==='members'){const i=members.findIndex(x=>x.id===id);data?(i>=0?members[i]=data:members.push(data)):(i>=0&&members.splice(i,1))}
+  if(col==='txns'){const i=txns.findIndex(x=>x.id===id);data?(i>=0?txns[i]=data:txns.push(data)):(i>=0&&txns.splice(i,1))}
+  if(col==='config'&&data)settings={...DEFAULT_SETTINGS,...data};
+}
+async function saveMember(m){
+  if(mode==='sb'){await upsert('members',m.id,m);applyLocal('members',m.id,m);renderAll()}
+  else {applyLocal('members',m.id,m);lsSave();renderAll()}
+}
+async function saveTxn(t){
+  if(mode==='sb'){await upsert('txns',t.id,t);applyLocal('txns',t.id,t);renderAll()}
+  else {txns.push(t);lsSave();renderAll()}
+}
+async function delTxn(id){
+  if(mode==='sb'){await remove('txns',id);applyLocal('txns',id,null);renderAll()}
+  else {txns=txns.filter(t=>t.id!==id);lsSave();renderAll()}
+}
+async function delMember(id){
+  if(mode==='sb'){await write(()=>sb.from('docs').delete().eq('col','txns').filter('data->>memberId','eq',id));await remove('members',id);txns=txns.filter(t=>t.memberId!==id);applyLocal('members',id,null);renderAll()}
+  else {members=members.filter(m=>m.id!==id);txns=txns.filter(t=>t.memberId!==id);lsSave();renderAll()}
+}
+async function saveSettings(s){
+  if(mode==='sb'){await upsert('config','settings',s);settings=s;renderAll()}
+  else {settings=s;lsSave();renderAll()}
+}
+async function loadAll(){
+  const all=[];let from=0;const page=1000;
+  while(true){
+    const {data,error}=await sb.from('docs').select('col,id,data').range(from,from+page-1);
+    if(error)throw error;
+    all.push(...data);if(data.length<page)break;from+=page;
+  }
+  members=all.filter(r=>r.col==='members').map(r=>r.data);
+  txns=all.filter(r=>r.col==='txns').map(r=>r.data);
+  const c=all.find(r=>r.col==='config'&&r.id==='settings');settings={...DEFAULT_SETTINGS,...(c?c.data:{})};
+}
+function scheduleReload(){clearTimeout(reloadT);reloadT=setTimeout(async()=>{try{await loadAll();renderAll()}catch(e){}},400)}
+
+/* ---------- calc ---------- */
+function memberTxns(id){return txns.filter(t=>t.memberId===id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0))}
+function balanceOf(m){let b=+m.opening||0;for(const t of txns) if(t.memberId===m.id) b+=t.type==='recharge'?(+t.amount||0):-(+t.paid||0);return Math.round(b*100)/100}
+function rechargeTotal(m){return txns.filter(t=>t.memberId===m.id&&t.type==='recharge').reduce((a,t)=>a+(+t.amount||0),0)}
+function lastVisit(m){let d='';for(const t of txns) if(t.memberId===m.id&&t.type!=='recharge'&&(t.date||'')>d)d=t.date;return d}
+function rangeDates(){
+  const n=new Date(),t=today();
+  if(range.k==='today')return[t,t];
+  if(range.k==='week'){const d=new Date(n);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return[ds(d),t]}
+  if(range.k==='month')return[t.slice(0,8)+'01',t];
+  if(range.k==='last'){const a=new Date(n.getFullYear(),n.getMonth()-1,1),b=new Date(n.getFullYear(),n.getMonth(),0);return[ds(a),ds(b)]}
+  if(range.k==='year')return[t.slice(0,5)+'01-01',t];
+  if(range.k==='custom')return[range.from||'0000-01-01',range.to||'9999-12-31'];
+  return['0000-01-01','9999-12-31'];
+}
+const inRange=(t,[a,b])=>(t.date||'')>=a&&(t.date||'')<=b;
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.replace('#','');
+  const admin=h.startsWith('admin');
+  $('vMembers').classList.toggle('on',!admin);$('vAdmin').classList.toggle('on',admin);
+  $('navM').classList.toggle('on',!admin);$('navA').classList.toggle('on',admin);
+  document.querySelectorAll('.subnav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(h||'admin')));
+  renderAll();
+}
+window.addEventListener('hashchange',route);
+function curTab(){const h=location.hash.replace('#','');return h.startsWith('admin')?h:''}
+
+/* ---------- render: members ---------- */
+function renderAll(){
+  if(curTab())renderAdmin();
+  else{renderStats();renderList();renderMain()}
+}
+function renderStats(){
+  const ym=today().slice(0,7),t=today();
+  $('sMembers').textContent=members.length;
+  $('sBal').textContent=fmtMoney(members.reduce((a,m)=>a+balanceOf(m),0));
+  $('sToday').textContent=fmtMoney(txns.filter(x=>x.type!=='recharge'&&x.date===t).reduce((a,x)=>a+(+x.paid||0),0));
+  $('sCs').textContent=fmtMoney(txns.filter(x=>x.type!=='recharge'&&(x.date||'').startsWith(ym)).reduce((a,x)=>a+(+x.paid||0),0));
+}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  if(mode==='loading'){$('list').innerHTML='<div class="empty">加载中…</div>';return}
+  const ms=members.filter(m=>!q||(m.name||'').toLowerCase().includes(q)||(m.phone||'').includes(q)).sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+  if(!ms.length){$('list').innerHTML='<div class="empty">'+(members.length?'没有匹配的会员':'还没有会员<br>点右上角「新增会员」开始')+'</div>';return}
+  const low=+settings.lowBalance||0;
+  $('list').innerHTML=ms.map(m=>{const b=balanceOf(m);return `<div class="mi ${m.id===selId?'on':''}" onclick="select('${m.id}')">
+    <div><div class="n">${esc(m.name)}</div><div class="p">${esc(m.phone||'')}</div></div>
+    <div><div class="b ${b<low?'low':''}">${fmtMoney(b)}</div><div class="d">${discLabel(m.discount)}</div></div></div>`}).join('');
+}
+function select(id){selId=id;if(curTab()){location.hash='';}$('wrap').classList.add('detail');renderList();renderMain();window.scrollTo(0,0)}
+function back(){selId=null;$('wrap').classList.remove('detail');renderList();renderMain()}
+function renderMain(){
+  const m=members.find(x=>x.id===selId);
+  if(!m){$('main').innerHTML='<div class="placeholder">从左侧选择会员，或点击右上角「新增会员」</div>';return}
+  const ts=memberTxns(m.id);let run=+m.opening||0;
+  const rows=ts.map((t,i)=>{
+    const prev=ts[i-1];const showDate=!prev||prev.date!==t.date;
+    if(t.type==='recharge'){run+=+t.amount||0;
+      return `<tr class="rc"><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">充值<span class="tag g">${discLabel(t.discount||m.discount)}</span>${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${money(t.amount)}</td><td></td><td><b>${money(run)}</b></td><td><button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`}
+    run-=+t.paid||0;
+    return `<tr><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">${esc(t.item)}${t.staff?'<span class="tag">'+esc(t.staff)+'</span>':''}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${esc(t.origText||money(t.orig))}</td><td>${money(t.paid)}</td><td>${money(run)}</td><td><button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`;
+  }).join('');
+  const bal=balanceOf(m);
+  $('main').innerHTML=`
+  <div class="card-title"><button class="btn sec back" style="float:left;padding:4px 10px" onclick="back()">‹ 返回</button>IONE NAIL 会员登记表</div>
+  <div class="ch">
+    <div><div class="l">累计充值 · 折扣</div><div class="v">${fmtMoney(rechargeTotal(m))} · ${discLabel(m.discount)}</div></div>
+    <div><div class="l">姓名</div><div class="v">${esc(m.name)}</div></div>
+    <div><div class="l">电话</div><div class="v">${esc(m.phone||'—')}</div></div>
+  </div>
+  ${m.note?`<div class="note">📌 ${esc(m.note)}</div>`:''}
+  <div class="balance-row">
+    <div class="bal">当前余额<b style="color:${bal<0?'var(--red)':''}">${fmtMoney(bal)}</b></div>
+    <div class="acts">
+      <button class="btn pri" onclick="openConsume()">消费</button>
+      <button class="btn grn" onclick="openRecharge()">充值</button>
+      <button class="btn sec" onclick="openMember('${m.id}')">编辑</button>
+      <button class="btn sec" onclick="copyCard()">复制记录</button>
+    </div>
+  </div>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>日期</th><th class="l">消费项目</th><th>项目原价</th><th>折后价格</th><th>余额</th><th></th></tr></thead>
+    <tbody>${+m.opening?`<tr><td class="date"></td><td class="item sub">期初余额</td><td></td><td></td><td>${money(m.opening)}</td><td></td></tr>`:''}${rows}</tbody>
+  </table></div>
+  ${!ts.length?'<div class="empty">还没有记录</div>':''}`;
+}
+
+/* ---------- render: admin ---------- */
+function rangeBar(){
+  const opts=[['today','今天'],['week','本周'],['month','本月'],['last','上月'],['year','今年'],['all','全部'],['custom','自定义']];
+  return `<div class="filters"><div class="seg">${opts.map(([k,l])=>`<button class="${range.k===k?'on':''}" onclick="setRange('${k}')">${l}</button>`).join('')}</div>
+  ${range.k==='custom'?`<input type="date" value="${range.from}" onchange="range.from=this.value;renderAdmin()"> 至 <input type="date" value="${range.to}" onchange="range.to=this.value;renderAdmin()">`:''}
+  <span class="sub">${(()=>{const[a,b]=rangeDates();return range.k==='all'?'全部日期':(a.startsWith('0000')?'':a)+' ~ '+(b.startsWith('9999')?'':b)})()}</span></div>`;
+}
+function setRange(k){range.k=k;if(k==='custom'&&!range.from){const[a,b]=[today().slice(0,8)+'01',today()];range.from=a;range.to=b}renderAdmin()}
+let lastTab=null;
+function renderAdmin(force){
+  const t=curTab();const body=$('adminBody');
+  if(t==='admin-settings'&&lastTab===t&&!force&&mode!=='loading')return;
+  lastTab=t;
+  if(mode==='loading'){body.innerHTML='<div class="empty">加载中…</div>';return}
+  if(t==='admin-members')body.innerHTML=adminMembers();
+  else if(t==='admin-flow')body.innerHTML=adminFlow();
+  else if(t==='admin-settings')body.innerHTML=adminSettings();
+  else{body.innerHTML=adminOverview();bindChart()}
+}
+function adminOverview(){
+  const R=rangeDates();
+  const ts=txns.filter(t=>inRange(t,R));
+  const cs=ts.filter(t=>t.type!=='recharge'),rc=ts.filter(t=>t.type==='recharge');
+  const paid=cs.reduce((a,t)=>a+(+t.paid||0),0),orig=cs.reduce((a,t)=>a+(+t.orig||0),0),rcs=rc.reduce((a,t)=>a+(+t.amount||0),0);
+  const visits=new Set(cs.map(t=>t.memberId+'|'+t.date)).size;
+  const newM=members.filter(m=>{const d=m.createdAt?ds(new Date(m.createdAt)):'';return d>=R[0]&&d<=R[1]}).length;
+  const liab=members.reduce((a,m)=>a+balanceOf(m),0);
+  const kpis=`<div class="kpis">
+    <div class="kpi"><div class="l">充值实收</div><div class="v">${fmtMoney(rcs)}</div><div class="s">${rc.length} 笔</div></div>
+    <div class="kpi"><div class="l">消费耗卡（折后）</div><div class="v">${fmtMoney(paid)}</div><div class="s">${cs.length} 个项目</div></div>
+    <div class="kpi"><div class="l">折扣让利</div><div class="v">${fmtMoney(orig-paid)}</div><div class="s">原价合计 ${fmtMoney(orig)}</div></div>
+    <div class="kpi"><div class="l">到店人次</div><div class="v">${visits}</div><div class="s">客单价 ${fmtMoney(visits?paid/visits:0)}</div></div>
+    <div class="kpi"><div class="l">新增会员</div><div class="v">${newM}</div><div class="s">共 ${members.length} 位会员</div></div>
+    <div class="kpi"><div class="l">卡内总余额</div><div class="v">${fmtMoney(liab)}</div><div class="s">待消费储值（全部）</div></div>
+  </div>`;
+  // trend
+  const trend=trendData(R);
+  // items
+  const byItem={};cs.forEach(t=>{const k=t.item||'其他';byItem[k]=byItem[k]||{n:0,v:0};byItem[k].n++;byItem[k].v+=+t.paid||0});
+  const items=Object.entries(byItem).sort((a,b)=>b[1].v-a[1].v);const maxI=Math.max(1,...items.map(i=>i[1].v));
+  const itemsHtml=items.length?items.slice(0,8).map(([k,o])=>`<div class="hb"><div>${esc(k)} <span class="sub">${o.n}次</span></div><div class="track"><div class="fill" style="width:${o.v/maxI*100}%"></div></div><div class="num">${fmtMoney(o.v)}</div></div>`).join(''):'<div class="empty" style="padding:20px">这段时间没有消费</div>';
+  // staff
+  const bySt={};cs.forEach(t=>{const k=t.staff||'未指定';bySt[k]=bySt[k]||{n:0,v:0};bySt[k].n++;bySt[k].v+=+t.paid||0});
+  const st=Object.entries(bySt).sort((a,b)=>b[1].v-a[1].v);
+  const stHtml=(settings.staff||[]).length||st.some(s=>s[0]!=='未指定')?`<table class="mini"><thead><tr><th class="l">美甲师</th><th class="r">项目数</th><th class="r">业绩（折后）</th></tr></thead><tbody>${st.map(([k,o])=>`<tr><td class="l">${esc(k)}</td><td class="r">${o.n}</td><td class="r">${fmtMoney(o.v)}</td></tr>`).join('')||'<tr><td colspan="3" class="sub">暂无</td></tr>'}</tbody></table>`:`<div class="sub" style="padding:8px 0">还没有设置美甲师。到 <a class="lnk" href="#admin-settings">店铺设置</a> 添加后，消费时可选择美甲师，这里会按人统计业绩。</div>`;
+  // top customers
+  const byM={};cs.forEach(t=>{byM[t.memberId]=(byM[t.memberId]||0)+(+t.paid||0)});
+  const top=Object.entries(byM).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const topHtml=top.length?`<table class="mini"><tbody>${top.map(([id,v],i)=>`<tr><td class="l">${i+1}. <span class="lnk" onclick="select('${id}')">${esc(memberName(id))}</span></td><td class="r">${fmtMoney(v)}</td></tr>`).join('')}</tbody></table>`:'<div class="sub">暂无</div>';
+  return rangeBar()+kpis+`
+  <div class="grid2">
+    <div class="box"><div class="box-h"><div><h4>${trendMetric==='consume'?'每日消费（折后）':'每日充值'}</h4><div class="cap">${trend.label}</div></div>
+      <div class="seg"><button class="${trendMetric==='consume'?'on':''}" onclick="trendMetric='consume';renderAdmin()">消费</button><button class="${trendMetric==='recharge'?'on':''}" onclick="trendMetric='recharge';renderAdmin()">充值</button></div></div>
+      <div class="chart" id="trend">${trend.svg}<div class="tip" id="tip"></div></div></div>
+    <div class="box"><h4>项目排行</h4><div class="cap">按折后金额</div>${itemsHtml}</div>
+  </div>
+  <div class="grid2">
+    <div class="box"><h4>美甲师业绩</h4><div class="cap">按折后金额</div>${stHtml}</div>
+    <div class="box"><h4>消费排行</h4><div class="cap">这段时间消费最多的会员</div>${topHtml}</div>
+  </div>`;
+}
+let trendPts=[];
+function trendData(R){
+  let [a,b]=R;
+  const dated=txns.map(t=>t.date).filter(Boolean).sort();
+  if(a.startsWith('0000'))a=dated[0]||today();
+  if(b.startsWith('9999'))b=today();
+  const span=daysBetween(a,b);
+  const byMonth=span>62;
+  const buckets=new Map();
+  if(byMonth){let d=new Date(a.slice(0,7)+'-01');const end=b.slice(0,7);while(ds(d).slice(0,7)<=end){buckets.set(ds(d).slice(0,7),0);d.setMonth(d.getMonth()+1)}}
+  else{let d=new Date(a);for(let i=0;i<=Math.max(0,span);i++){buckets.set(ds(d),0);d.setDate(d.getDate()+1)}}
+  txns.forEach(t=>{if(!t.date||t.date<a||t.date>b)return;const isR=t.type==='recharge';if((trendMetric==='recharge')!==isR)return;const k=byMonth?t.date.slice(0,7):t.date;if(buckets.has(k))buckets.set(k,buckets.get(k)+(isR?+t.amount:+t.paid)||0)});
+  const arr=[...buckets.entries()];
+  trendPts=arr;
+  const W=640,H=220,pl=44,pr=8,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  const max=Math.max(...arr.map(x=>x[1]),0);
+  const step=niceStep(max||100);const top=Math.ceil((max||100)/step)*step;
+  const n=Math.max(arr.length,1),bw=iw/n,barW=Math.max(2,Math.min(28,bw-2));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="趋势图">`;
+  for(let v=0;v<=top;v+=step){const y=pt+ih-v/top*ih;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#ece4df" stroke-width="1"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#8a7f7a">${v>=10000?(v/10000)+'万':v}</text>`}
+  const every=Math.ceil(n/10);
+  arr.forEach(([k,v],i)=>{const x=pl+i*bw+(bw-barW)/2;const h=v/top*ih;const y=pt+ih-h;
+    if(v>0){const r=Math.min(4,barW/2,h);s+=`<path d="M${x},${pt+ih}V${y+r}Q${x},${y} ${x+r},${y}H${x+barW-r}Q${x+barW},${y} ${x+barW},${y+r}V${pt+ih}Z" fill="${trendMetric==='consume'?'#b9707a':'#3f8a66'}"/>`}
+    if(i%every===0)s+=`<text x="${pl+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#8a7f7a">${byMonth?(+k.slice(5))+'月':shortDate(k)}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${ih}" fill="transparent"/>`});
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${pt+ih}" y2="${pt+ih}" stroke="#cfc4be"/></svg>`;
+  return{svg:s,label:(byMonth?'按月':'按日')+' · 合计 '+fmtMoney(arr.reduce((x,y)=>x+y[1],0))};
+}
+function niceStep(max){const raw=max/4;const p=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function bindChart(){
+  const c=$('trend');if(!c)return;const tip=$('tip');
+  c.querySelectorAll('.hit').forEach(r=>{
+    r.addEventListener('mouseenter',e=>{const[k,v]=trendPts[+r.dataset.i];tip.innerHTML=`${k}<br><b>${fmtMoney(v)}</b>`;tip.style.display='block';r.setAttribute('fill','rgba(185,112,122,.08)')});
+    r.addEventListener('mousemove',e=>{const b=c.getBoundingClientRect();tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px'});
+    r.addEventListener('mouseleave',()=>{tip.style.display='none';r.setAttribute('fill','transparent')});
+  });
+}
+function adminMembers(){
+  const low=+settings.lowBalance||0,sd=+settings.sleepDays||45,t=today();
+  const rows=members.map(m=>({m,b:balanceOf(m),lv:lastVisit(m),rc:rechargeTotal(m),cnt:txns.filter(x=>x.memberId===m.id&&x.type!=='recharge').length}));
+  const lowL=rows.filter(r=>r.b<low).sort((a,b)=>a.b-b.b);
+  const sleep=rows.filter(r=>r.lv?daysBetween(r.lv,t)>=sd:true).sort((a,b)=>(a.lv||'').localeCompare(b.lv||''));
+  const all=rows.sort((a,b)=>b.b-a.b);
+  const li=(r,extra)=>`<tr><td class="l"><span class="lnk" onclick="select('${r.m.id}')">${esc(r.m.name)}</span><div class="sub">${esc(r.m.phone||'')}</div></td><td class="r">${extra}</td></tr>`;
+  return `<div class="grid3">
+    <div class="box"><h4>余额预警 <span class="tag r">${lowL.length}</span></h4><div class="cap">余额低于 ${fmtMoney(low)}，可提醒续卡</div>
+      ${lowL.length?`<table class="mini"><tbody>${lowL.map(r=>li(r,`<b style="color:var(--red)">${fmtMoney(r.b)}</b>`)).join('')}</tbody></table>`:'<div class="sub">暂无</div>'}</div>
+    <div class="box"><h4>沉睡会员 <span class="tag a">${sleep.length}</span></h4><div class="cap">超过 ${sd} 天没来店，可以发消息召回</div>
+      ${sleep.length?`<table class="mini"><tbody>${sleep.map(r=>li(r,r.lv?`${daysBetween(r.lv,t)} 天<div class="sub">上次 ${shortDate(r.lv)}</div>`:'<span class="sub">未消费过</span>')).join('')}</tbody></table>`:'<div class="sub">暂无</div>'}</div>
+    <div class="box"><h4>储值概况</h4><div class="cap">全部会员</div>
+      <table class="mini"><tbody>
+      <tr><td class="l">会员总数</td><td class="r">${members.length}</td></tr>
+      <tr><td class="l">累计充值</td><td class="r">${fmtMoney(rows.reduce((a,r)=>a+r.rc,0))}</td></tr>
+      <tr><td class="l">卡内总余额</td><td class="r"><b>${fmtMoney(rows.reduce((a,r)=>a+r.b,0))}</b></td></tr>
+      <tr><td class="l">人均余额</td><td class="r">${fmtMoney(members.length?rows.reduce((a,r)=>a+r.b,0)/members.length:0)}</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="box"><h4>会员总表</h4><div class="cap">按余额从高到低，点名字查看登记表</div>
+  <div style="overflow-x:auto"><table><thead><tr><th class="l">姓名</th><th class="l">电话</th><th>折扣</th><th class="r">累计充值</th><th class="r">消费次数</th><th>上次到店</th><th class="r">余额</th></tr></thead><tbody>
+  ${all.map(r=>`<tr><td class="l"><span class="lnk" onclick="select('${r.m.id}')">${esc(r.m.name)}</span></td><td class="l">${esc(r.m.phone||'')}</td><td>${discLabel(r.m.discount)}</td><td class="r">${fmtMoney(r.rc)}</td><td class="r">${r.cnt}</td><td>${r.lv?shortDate(r.lv):'—'}</td><td class="r"><b style="color:${r.b<low?'var(--red)':''}">${fmtMoney(r.b)}</b></td></tr>`).join('')||'<tr><td colspan="7" class="sub">暂无会员</td></tr>'}
+  </tbody></table></div></div>`;
+}
+function adminFlow(){
+  const R=rangeDates();const q=flowF.q.trim().toLowerCase();
+  const ts=txns.filter(t=>inRange(t,R)&&(flowF.type==='all'||(flowF.type==='recharge')===(t.type==='recharge'))&&(!flowF.staff||t.staff===flowF.staff)&&(!q||memberName(t.memberId).toLowerCase().includes(q)||(t.item||'').toLowerCase().includes(q)||(t.note||'').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+  const sumR=ts.filter(t=>t.type==='recharge').reduce((a,t)=>a+(+t.amount||0),0),sumC=ts.filter(t=>t.type!=='recharge').reduce((a,t)=>a+(+t.paid||0),0);
+  const staffOpts=[...new Set([...(settings.staff||[]),...txns.map(t=>t.staff).filter(Boolean)])];
+  return rangeBar()+`<div class="filters">
+    <div class="seg">${[['all','全部'],['consume','消费'],['recharge','充值']].map(([k,l])=>`<button class="${flowF.type===k?'on':''}" onclick="flowF.type='${k}';renderAdmin()">${l}</button>`).join('')}</div>
+    ${staffOpts.length?`<select class="inp" style="flex:0 0 auto" onchange="flowF.staff=this.value;renderAdmin()"><option value="">全部美甲师</option>${staffOpts.map(s=>`<option ${flowF.staff===s?'selected':''}>${esc(s)}</option>`).join('')}</select>`:''}
+    <input class="inp" id="flowQ" style="max-width:220px" placeholder="搜索会员 / 项目 / 备注" value="${esc(flowF.q)}" oninput="flowF.q=this.value;clearTimeout(window._fq);window._fq=setTimeout(()=>{renderAdmin();const e=$('flowQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)">
+    <button class="btn sec sm" onclick="copyFlow()">复制表格</button>
+  </div>
+  <div class="box" style="padding:0"><div style="padding:12px 16px;border-bottom:1px solid var(--line)" class="sub">${ts.length} 条 · 充值 <b style="color:var(--green)">${fmtMoney(sumR)}</b> · 消费 <b style="color:var(--accent-d)">${fmtMoney(sumC)}</b></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>日期</th><th class="l">会员</th><th>类型</th><th class="l">项目</th><th>美甲师</th><th class="r">原价</th><th class="r">实扣/充值</th><th></th></tr></thead><tbody>
+  ${ts.slice(0,500).map(t=>`<tr class="${t.type==='recharge'?'rc':''}"><td>${shortDate(t.date)}<div class="sub">${(t.date||'').slice(0,4)}</div></td><td class="l"><span class="lnk" onclick="select('${t.memberId}')">${esc(memberName(t.memberId))}</span></td><td>${t.type==='recharge'?'<span class="tag g">充值</span>':'<span class="tag">消费</span>'}</td><td class="l">${t.type==='recharge'?(t.note?esc(t.note):'—'):esc(t.item)+(t.note?'<div class="sub">'+esc(t.note)+'</div>':'')}</td><td>${esc(t.staff||'')}</td><td class="r">${t.type==='recharge'?'':esc(t.origText||money(t.orig))}</td><td class="r"><b>${money(t.type==='recharge'?t.amount:t.paid)}</b></td><td><button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub" style="padding:30px">没有符合条件的记录</td></tr>'}
+  </tbody></table></div>${ts.length>500?'<div class="sub" style="padding:10px 16px">仅显示最近 500 条，请缩小日期范围</div>':''}</div>`;
+}
+function adminSettings(){
+  const s=settings;
+  return `<div class="grid2">
+  <div class="box"><h4>项目价目表</h4><div class="cap">消费时点选项目会自动填入原价（价格留空则手动输入）</div>
+    <div id="itemRows">${(s.items||[]).map((it,i)=>itemRow(it)).join('')}</div>
+    <button class="btn sec sm" onclick="$('itemRows').insertAdjacentHTML('beforeend',itemRow({name:'',price:''}))">+ 添加项目</button></div>
+  <div>
+  <div class="box" style="margin-bottom:16px"><h4>美甲师</h4><div class="cap">每行一个名字，消费时可选择，用于统计业绩</div>
+    <textarea class="inp" id="setStaff" style="min-height:90px;font-family:inherit;font-size:14px">${esc((s.staff||[]).join('\n'))}</textarea></div>
+  <div class="box" style="margin-bottom:16px"><h4>提醒规则</h4>
+    <div class="row2" style="margin-top:8px"><div class="f"><label>余额低于（元）提醒续卡</label><input class="inp" style="width:100%" id="setLow" inputmode="decimal" value="${esc(s.lowBalance)}"></div>
+    <div class="f"><label>超过几天没来算沉睡</label><input class="inp" style="width:100%" id="setSleep" inputmode="numeric" value="${esc(s.sleepDays)}"></div></div></div>
+  <button class="btn pri" id="setSave" onclick="doSaveSettings()">保存设置</button>
+  </div></div>
+  <div class="box"><h4>数据备份</h4><div class="cap">复制全部数据（会员、流水、设置）保存到备忘录或微信收藏，以防万一</div>
+    <div class="acts"><button class="btn sec sm" onclick="copyBackup()">复制备份数据</button><button class="btn sec sm" onclick="openImport()">从备份恢复</button></div></div>`;
+}
+function itemRow(it){return `<div class="set-row"><input class="inp iname" placeholder="项目名称" value="${esc(it.name)}"><input class="inp price iprice" placeholder="原价" inputmode="decimal" value="${esc(it.price)}"><button class="x" style="opacity:1" onclick="this.parentNode.remove()">删除</button></div>`}
+async function doSaveSettings(){
+  const items=[...document.querySelectorAll('#itemRows .set-row')].map(r=>({name:r.querySelector('.iname').value.trim(),price:r.querySelector('.iprice').value.trim()})).filter(i=>i.name);
+  const staff=$('setStaff').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const s={items,staff,lowBalance:+$('setLow').value||0,sleepDays:+$('setSleep').value||45};
+  $('setSave').disabled=true;
+  try{await saveSettings(s);settings=s;renderAdmin(true);toast('设置已保存')}catch(e){}
+  if($('setSave'))$('setSave').disabled=false;
+}
+async function copyBackup(){
+  try{await navigator.clipboard.writeText(JSON.stringify({v:1,at:new Date().toISOString(),members,txns,settings}));toast('已复制备份数据')}catch(e){toast('复制失败')}
+}
+function openImport(){
+  openModal(`<h3>从备份恢复</h3><div class="f"><label>粘贴之前复制的备份数据。同一条记录会被覆盖，其他数据保留。</label><textarea id="impT" style="min-height:160px;font-family:ui-monospace,monospace;font-size:12px"></textarea></div>
+  <div class="mf"><button class="btn sec" onclick="closeModal()">取消</button><button class="btn pri" id="impB">恢复</button></div>`);
+  $('impB').onclick=async()=>{
+    let d;try{d=JSON.parse($('impT').value)}catch(e){toast('内容格式不对');return}
+    if(!d||!Array.isArray(d.members)||!Array.isArray(d.txns)){toast('内容格式不对');return}
+    $('impB').disabled=true;$('impB').textContent='恢复中…';
+    try{
+      for(const m of d.members) if(m&&m.id) await saveMember(m);
+      for(const t of d.txns) if(t&&t.id) await saveTxn(t);
+      if(d.settings) await saveSettings({...DEFAULT_SETTINGS,...d.settings});
+      closeModal();toast(`已恢复 ${d.members.length} 位会员、${d.txns.length} 条流水`);
+    }catch(e){$('impB').disabled=false;$('impB').textContent='恢复'}
+  };
+}
+async function copyFlow(){
+  const R=rangeDates();
+  const ts=txns.filter(t=>inRange(t,R)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const lines=['日期\t会员\t类型\t项目\t美甲师\t原价\t金额'].concat(ts.map(t=>[t.date,memberName(t.memberId),t.type==='recharge'?'充值':'消费',t.type==='recharge'?(t.note||''):t.item,t.staff||'',t.type==='recharge'?'':(t.origText||money(t.orig)),money(t.type==='recharge'?t.amount:t.paid)].join('\t')));
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('已复制，可直接粘贴到 Excel')}catch(e){toast('复制失败')}
+}
+
+/* ---------- modals ---------- */
+function openModal(html){$('modal').innerHTML=html;$('mask').classList.add('on');const f=$('modal').querySelector('input');if(f)setTimeout(()=>f.focus(),50)}
+function closeModal(){$('mask').classList.remove('on')}
+$('mask').addEventListener('mousedown',e=>{if(e.target.id==='mask')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function confirmBox(text,okText,fn){
+  openModal(`<h3>${text}</h3><div class="mf"><button class="btn sec" onclick="closeModal()">取消</button><button class="btn pri" id="okb" style="background:var(--red)">${okText}</button></div>`);
+  $('okb').onclick=async()=>{$('okb').disabled=true;try{await fn();closeModal()}catch(e){$('okb').disabled=false}};
+}
+const DISCS=[1,.95,.9,.88,.85,.8,.75,.7];
+function openMember(id){
+  const m=members.find(x=>x.id===id)||{};const isNew=!m.id;
+  openModal(`<h3>${isNew?'新增会员':'编辑会员'}</h3>
+  <div class="row2"><div class="f"><label>姓名 *</label><input id="mName" value="${esc(m.name)}"></div>
+  <div class="f"><label>电话</label><input id="mPhone" inputmode="tel" value="${esc(m.phone)}"></div></div>
+  <div class="f"><label>会员折扣</label><select id="mDisc">${DISCS.map(d=>`<option value="${d}" ${(+m.discount||(isNew?.85:1))==d?'selected':''}>${discLabel(d)}</option>`).join('')}</select></div>
+  ${isNew?`<div class="row2"><div class="f"><label>首次充值金额</label><input id="mRc" inputmode="decimal" placeholder="如 5000"></div>
+  <div class="f"><label>原有余额（转入）</label><input id="mOpen" inputmode="decimal" placeholder="没有可留空"></div></div>`:
+  `<div class="f"><label>期初余额（建卡时已有）</label><input id="mOpen" inputmode="decimal" value="${+m.opening||''}"></div>`}
+  <div class="f"><label>备注（赠送项目等）</label><input id="mNote" value="${esc(m.note)}" placeholder="如：剩一次手部/脚部护理"></div>
+  <div class="mf">${isNew?'':`<button class="btn dng" style="margin-right:auto" onclick="askDelMember('${m.id}')">删除会员</button>`}
+  <button class="btn sec" onclick="closeModal()">取消</button><button class="btn pri" id="mSave">保存</button></div>`);
+  $('mSave').onclick=async()=>{
+    const name=$('mName').value.trim();if(!name){toast('请填写姓名');return}
+    const now=Date.now();
+    const nm={...m,id:m.id||uid('m'),name,phone:$('mPhone').value.trim(),discount:+$('mDisc').value,note:$('mNote').value.trim(),opening:+$('mOpen').value||0,createdAt:m.createdAt||now,updatedAt:now};
+    $('mSave').disabled=true;
+    try{
+      await saveMember(nm);
+      if(isNew){const rc=+$('mRc').value;if(rc>0)await saveTxn({id:uid('t'),memberId:nm.id,type:'recharge',amount:rc,discount:nm.discount,date:today(),createdAt:now})}
+      closeModal();if(curTab())location.hash='';select(nm.id);toast('已保存');
+    }catch(e){$('mSave').disabled=false}
+  };
+}
+function askDelMember(id){const m=members.find(x=>x.id===id);confirmBox(`删除会员「${esc(m.name)}」及其全部记录？此操作不可恢复。`,'删除',async()=>{await delMember(id);back();toast('已删除')})}
+function askDelTxn(id){const t=txns.find(x=>x.id===id);confirmBox(`删除这条${t.type==='recharge'?'充值':'消费'}记录（${esc(memberName(t.memberId))} ${shortDate(t.date)} ${esc(t.item||'充值')} ${money(t.paid||t.amount)}）？`,'删除',async()=>{await delTxn(id);toast('已删除')})}
+
+function openConsume(){
+  const m=members.find(x=>x.id===selId);const d=+m.discount||1;
+  const items=(settings.items&&settings.items.length?settings.items:DEFAULT_SETTINGS.items);
+  const staff=settings.staff||[];
+  openModal(`<h3>消费 · ${esc(m.name)}</h3>
+  <div class="f"><label>消费项目</label><input id="cItem" value="${esc(items[0].name)}"><div class="chips">${items.map((it,i)=>`<button class="chip ${i===0?'on':''}" data-p="${esc(it.price)}" onclick="pickItem(this)">${esc(it.name)}${it.price?' '+esc(it.price):''}</button>`).join('')}</div></div>
+  <div class="row2"><div class="f"><label>项目原价</label><input id="cOrig" inputmode="decimal" placeholder="可写 288+10+15" value="${esc(items[0].price||'')}"><div class="hint">多项可用 + 相加</div></div>
+  <div class="f"><label>日期</label><input id="cDate" type="date" value="${today()}"></div></div>
+  <div class="row2"><div class="f"><label>折后价格（自动计算，可改）</label><input id="cPaid" inputmode="decimal"></div>
+  <div class="f"><label>美甲师</label><select id="cStaff"><option value="">不指定</option>${staff.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div></div>
+  <div class="f"><label>备注</label><input id="cNote" placeholder="如：修补、卡贴、用掉赠送护理"></div>
+  <div class="calc" id="cCalc"></div>
+  <div class="mf"><button class="btn sec" onclick="closeModal()">取消</button><button class="btn pri" id="cSave">确认扣款</button></div>`);
+  let touched=false;
+  const upd=window._cUpd=()=>{const o=sumExpr($('cOrig').value);if(!touched)$('cPaid').value=o?money(o*d):'';
+    const p=+$('cPaid').value||0;const nb=balanceOf(m)-p;
+    $('cCalc').innerHTML=`当前余额 <b>${fmtMoney(balanceOf(m))}</b> · 原价 <b>${money(o)}</b> × ${discLabel(d)} = <b>${money(o*d)}</b><br>扣款后余额 <b style="color:${nb<0?'var(--red)':''}">${fmtMoney(nb)}</b>${nb<0?' （余额不足）':''}`};
+  $('cOrig').oninput=upd;$('cPaid').oninput=()=>{touched=$('cPaid').value!=='';upd()};upd();
+  setTimeout(()=>$('cOrig').focus(),60);
+  $('cSave').onclick=async()=>{
+    const item=$('cItem').value.trim()||'消费';const origText=$('cOrig').value.trim();const orig=sumExpr(origText);
+    const paid=+$('cPaid').value;if($('cPaid').value===''||!(paid>=0)){toast('请填写价格');return}
+    $('cSave').disabled=true;
+    try{await saveTxn({id:uid('t'),memberId:m.id,type:'consume',item,orig,origText:/[+＋]/.test(origText)?origText:'',paid:Math.round(paid*100)/100,staff:$('cStaff').value,date:$('cDate').value||today(),note:$('cNote').value.trim(),createdAt:Date.now()});
+      await touchMember(m);closeModal();toast('已扣款 '+fmtMoney(paid))}catch(e){$('cSave').disabled=false}
+  };
+}
+function pickItem(b){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');$('cItem').value=b.textContent.replace(/\s[\d.+]+$/,'');if(b.dataset.p){$('cOrig').value=b.dataset.p;window._cUpd&&window._cUpd()}}
+async function touchMember(m){const cur=members.find(x=>x.id===m.id)||m;try{await saveMember({...cur,updatedAt:Date.now()})}catch(e){}}
+
+function openRecharge(){
+  const m=members.find(x=>x.id===selId);
+  openModal(`<h3>充值 · ${esc(m.name)}</h3>
+  <div class="f"><label>充值金额</label><input id="rAmt" inputmode="decimal" placeholder="如 5000"><div class="chips">${[1000,2000,3000,5000].map(v=>`<button class="chip" onclick="$('rAmt').value=${v};document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">${v}</button>`).join('')}</div></div>
+  <div class="row2"><div class="f"><label>日期</label><input id="rDate" type="date" value="${today()}"></div>
+  <div class="f"><label>之后的折扣</label><select id="rDisc">${DISCS.map(d=>`<option value="${d}" ${(+m.discount||1)==d?'selected':''}>${discLabel(d)}</option>`).join('')}</select></div></div>
+  <div class="f"><label>赠送 / 备注</label><input id="rNote" placeholder="如：送一次手部护理"></div>
+  <div class="mf"><button class="btn sec" onclick="closeModal()">取消</button><button class="btn grn" id="rSave">确认充值</button></div>`);
+  $('rSave').onclick=async()=>{
+    const amt=+$('rAmt').value;if(!(amt>0)){toast('请填写金额');return}
+    const disc=+$('rDisc').value;$('rSave').disabled=true;
+    try{await saveTxn({id:uid('t'),memberId:m.id,type:'recharge',amount:amt,discount:disc,date:$('rDate').value||today(),note:$('rNote').value.trim(),createdAt:Date.now()});
+      const cur=members.find(x=>x.id===m.id)||m;const gift=$('rNote').value.trim();
+      await saveMember({...cur,discount:disc,note:gift&&!cur.note?gift:cur.note,updatedAt:Date.now()});
+      closeModal();toast('已充值 '+fmtMoney(amt))}catch(e){$('rSave').disabled=false}
+  };
+}
+async function copyCard(){
+  const m=members.find(x=>x.id===selId);let run=+m.opening||0;
+  const lines=[`IONE NAIL 会员登记表`,`姓名：${m.name}  电话：${m.phone||''}  折扣：${discLabel(m.discount)}`,m.note?`备注：${m.note}`:'',`日期\t项目\t原价\t折后\t余额`];
+  for(const t of memberTxns(m.id)){if(t.type==='recharge'){run+=+t.amount;lines.push(`${shortDate(t.date)}\t充值\t${money(t.amount)}\t\t${money(run)}`)}else{run-=+t.paid;lines.push(`${shortDate(t.date)}\t${t.item}\t${t.origText||money(t.orig)}\t${money(t.paid)}\t${money(run)}`)}}
+  lines.push(`当前余额：${money(balanceOf(m))}`);
+  try{await navigator.clipboard.writeText(lines.filter(Boolean).join('\n'));toast('已复制，可粘贴到微信发给顾客')}catch(e){toast('复制失败')}
+}
+
+/* ---------- init ---------- */
+function showLogin(msg){
+  $('login').style.display='flex';$('loginErr').textContent=msg||'';
+  setTimeout(()=>$('lgEmail').focus(),50);
+}
+async function doLogin(e){
+  e&&e.preventDefault();
+  const btn=$('lgBtn');btn.disabled=true;btn.textContent='登录中…';$('loginErr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('lgEmail').value.trim(),password:$('lgPwd').value});
+  btn.disabled=false;btn.textContent='登录';
+  if(error){$('loginErr').textContent='登录失败：邮箱或密码不对';return}
+  $('login').style.display='none';await start();
+}
+async function logout(){await sb.auth.signOut();location.reload()}
+async function start(){
+  mode='loading';renderAll();
+  try{await loadAll()}catch(e){console.error(e);banner('数据加载失败，请检查网络后刷新页面。');return}
+  mode='sb';banner('');renderAll();
+  sb.channel('docs-sync').on('postgres_changes',{event:'*',schema:'public',table:'docs'},scheduleReload).subscribe();
+  setInterval(scheduleReload,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleReload()});
+}
+(async()=>{
+  route();
+  const cfg=window.APP_CONFIG||{};
+  if(!window.supabase||!cfg.SUPABASE_URL||cfg.SUPABASE_URL.includes('YOUR')){
+    mode='local';lsLoad();banner('还没有连接云数据库（config.js 未填写），当前数据只保存在本机浏览器。');renderAll();return;
+  }
+  sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+  $('logoutBtn').style.display='';
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){showLogin();return}
+  await start();
+})();
+</script>
+</body>
+</html>
