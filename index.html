@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>IONE NAIL 会员管理系统</title>
 <script src="/lib/supabase.js"></script>
 <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
@@ -254,6 +256,48 @@ textarea.inp{width:100%;min-height:120px;font-family:ui-monospace,monospace;font
 .wmeta{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .wprice{display:inline-block;font-size:12px;font-weight:700;color:var(--accent-d,#9a4a5a);background:var(--accent-l,#f6e3e6);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .show-price{font-size:20px;font-weight:700;margin-bottom:8px}
+
+/* ---- 手机 / 微信适配 ---- */
+#billImg{position:fixed;inset:0;z-index:60;background:#1d1716;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#billImg .bi-top{display:flex;justify-content:space-between;padding:10px 12px}
+#billImg a.cam-btn{text-decoration:none}
+#billImg .bi-tip{color:#fff;opacity:.85;text-align:center;font-size:13px;padding:0 16px 10px}
+#billImg .bi-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(16px + env(safe-area-inset-bottom));text-align:center}
+#billImg .bi-body img{max-width:100%;width:520px;border-radius:8px;-webkit-touch-callout:default;user-select:auto}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
+@media (max-width:760px){
+  /* 顶部只留品牌和按钮，导航改成底部标签栏，方便单手点 */
+  .top{padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));gap:8px}
+  .top .brand{flex:1;min-width:0;overflow:hidden}
+  .top .btn{padding:7px 10px;font-size:13px}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,255,255,.97);border-top:1px solid var(--line);gap:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .nav a{flex:1;text-align:center;padding:9px 0;font-size:15px;white-space:nowrap;border-radius:10px}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  /* 防止 iPhone 点输入框时页面自动放大 */
+  input,select,textarea,.inp{font-size:16px!important}
+  /* 日期区间、标签等横向滑动，不再竖排挤字 */
+  .seg{display:flex;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:none;white-space:nowrap}
+  .filters{gap:6px}
+  .filters .inp,.filters input[type=search]{flex:1 1 100%;max-width:none!important}
+  #vMembers:has(.wrap.detail) .stats{display:none}
+  .modal{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;-webkit-overflow-scrolling:touch}
+  .mask{align-items:flex-end;padding:0}
+  .mask .modal{width:100%;max-width:none!important;border-radius:18px 18px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .bill-tools{gap:6px}
+  .bill-tools .btn{padding:7px 10px;font-size:13px}
+  .bill-tools span[style*="flex:1"]{display:none}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+  .lv-row{grid-template-columns:36px minmax(0,1fr) minmax(0,120px);padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .lv-row>*{min-width:0}
+  .lv-row .lv-c{grid-row:1;grid-column:1}.lv-row .lv-n{grid-row:1;grid-column:2}.lv-row .lv-d{grid-row:1;grid-column:3}
+  .lv-row .lv-f{grid-row:2;grid-column:1/-1;display:flex;align-items:center;gap:8px}.lv-row .lv-f input{flex:1;min-width:0}
+  .lv-row .lv-p{grid-row:3;grid-column:1/-1}.lv-row>.x{grid-row:4;grid-column:1/-1;justify-self:end}
+  .billbtn{padding:3px 6px;font-size:12px}
+  td,th{padding:8px 3px}
+}
 </style>
 </head>
 <body>
@@ -653,8 +697,15 @@ async function doSaveSettings(){
   try{await saveSettings(s);settings=s;applyBrand();renderAdmin(true);toast('设置已保存')}catch(e){}
   if($('setSave'))$('setSave').disabled=false;
 }
+/* 复制：微信/部分安卓浏览器不支持 clipboard API，依次降级，最后弹窗让用户长按复制 */
+async function copyText(text,okMsg){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast(okMsg);return true}}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);const ok=document.execCommand('copy');ta.remove();if(ok){toast(okMsg);return true}}catch(e){}
+  openModal(`<h3>请手动复制</h3><div class="sub" style="margin-bottom:8px">长按下面的文字 →「全选」→「复制」</div><textarea class="inp" style="width:100%;height:220px;font-size:14px" readonly onfocus="this.select()">${esc(text)}</textarea><div class="mf"><button class="btn pri" onclick="closeModal()">好了</button></div>`);
+  return false;
+}
 async function copyBackup(){
-  try{await navigator.clipboard.writeText(JSON.stringify({v:1,at:new Date().toISOString(),members,txns,settings}));toast('已复制备份数据')}catch(e){toast('复制失败')}
+  await copyText(JSON.stringify({v:1,at:new Date().toISOString(),members,txns,settings}),'已复制备份数据');
 }
 function openImport(){
   openModal(`<h3>从备份恢复</h3><div class="f"><label>粘贴之前复制的备份数据。同一条记录会被覆盖，其他数据保留。</label><textarea id="impT" style="min-height:160px;font-family:ui-monospace,monospace;font-size:12px"></textarea></div>
@@ -675,7 +726,7 @@ async function copyFlow(){
   const R=rangeDates();
   const ts=txns.filter(t=>inRange(t,R)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const lines=['日期\t会员\t类型\t项目\t美甲师\t原价\t金额'].concat(ts.map(t=>[t.date,memberName(t.memberId),t.type==='recharge'?'充值':'消费',t.type==='recharge'?(t.note||''):t.item,t.staff||'',t.type==='recharge'?'':(t.origText||money(t.orig)),money(t.type==='recharge'?t.amount:t.paid)].join('\t')));
-  try{await navigator.clipboard.writeText(lines.join('\n'));toast('已复制，可直接粘贴到 Excel')}catch(e){toast('复制失败')}
+  await copyText(lines.join('\n'),'已复制，可直接粘贴到 Excel');
 }
 
 /* ---------- modals ---------- */
@@ -791,7 +842,7 @@ async function copyCard(){
   const lines=[`${shopName()} 会员登记表`,`姓名：${m.name}  电话：${showPhone(m.phone)}  级别：${(levelOf(m)||{}).name||''}  折扣：${discLabel(discOf(m))}`,m.note?`备注：${m.note}`:'',`日期\t项目\t原价\t折后\t余额`];
   for(const t of memberTxns(m.id)){if(t.type==='recharge'){run+=+t.amount;lines.push(`${shortDate(t.date)}\t充值\t${money(t.amount)}\t\t${money(run)}`)}else{run-=+t.paid;lines.push(`${shortDate(t.date)}\t${t.item}\t${t.origText||money(t.orig)}\t${money(t.paid)}\t${money(run)}`)}}
   lines.push(`当前余额：${money(balanceOf(m))}`);
-  try{await navigator.clipboard.writeText(lines.filter(Boolean).join('\n'));toast('已复制，可粘贴到微信发给顾客')}catch(e){toast('复制失败')}
+  await copyText(lines.filter(Boolean).join('\n'),'已复制，可粘贴到微信发给顾客');
 }
 
 /* =================================================================
@@ -944,7 +995,7 @@ async function openCamera(ctx){
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
     const v=$('camVideo');v.srcObject=camStream;await v.play().catch(()=>{});
   }catch(e){
-    $('camTip').innerHTML='无法打开摄像头（需要允许相机权限，并用 https 网址打开）。<br>可以点右上角「相册」选择照片，或用下面按钮调用系统相机。';
+    $('camTip').innerHTML=(IS_WX?'微信里无法直接打开实时取景。':'无法打开摄像头（需要允许相机权限）。')+'<br>点下面按钮用系统相机拍照，或点右上角「相册」选择照片。';
     $('camCtl').innerHTML=`<label class="btn pri" style="cursor:pointer">打开系统相机<input type="file" accept="image/*" capture="environment" style="display:none" onchange="(async f=>{closeCamera();await uploadFiles(f,camCtx)})([...this.files])"></label>`;
   }
 }
@@ -1024,8 +1075,9 @@ function renderBill(){
       ${can('works')?`<button class="btn pri" onclick="openCamera(billPhotoCtx())">📷 拍照（手部模板）</button>
       <label class="btn sec" style="cursor:pointer">上传照片<input type="file" accept="image/*" multiple style="display:none" onchange="uploadFiles([...this.files],billPhotoCtx())"></label>`:''}
       <span style="flex:1"></span>
-      <button class="btn sec" onclick="printBill()">🖨 打印</button>
-      <button class="btn sec" id="pdfBtn" onclick="pdfBill()">⬇ 下载 PDF</button>
+      ${IS_MOBILE?'':'<button class="btn sec" onclick="printBill()">🖨 打印</button>'}
+      <button class="btn sec" id="imgBtn" onclick="imgBill()">🖼 账单图片</button>
+      ${IS_WX?'':'<button class="btn sec" id="pdfBtn" onclick="pdfBill()">⬇ PDF</button>'}
       <button class="btn sec" onclick="closeBill()">关闭</button></div>
     ${billHTML(memberId,date)}`;
   hydrateImgs($('modal'));
@@ -1041,7 +1093,38 @@ function printBill(){
     Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500)});
   });
 }
+const IS_WX=/MicroMessenger/i.test(navigator.userAgent);
+const IS_MOBILE=/Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+document.documentElement.classList.toggle('is-wx',IS_WX);document.documentElement.classList.toggle('is-mobile',IS_MOBILE);
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('组件加载失败'));document.head.appendChild(s)})}
+/* 账单图片：手机/微信里长按即可保存到相册或转发给顾客（微信内无法直接下载文件） */
+async function billCanvas(memberId,date,scale){
+  await loadScript('/lib/html2pdf.js').catch(()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'));
+  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-10000px;top:0;width:560px;background:#fff';
+  holder.innerHTML=billHTML(memberId,date,true);document.body.appendChild(holder);
+  const sx=window.scrollX,sy=window.scrollY;
+  try{
+    await hydrateImgs(holder);
+    await Promise.all([...holder.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+    window.scrollTo(0,0);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const w=html2pdf().set({html2canvas:{scale:scale||2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:800}}).from(holder.firstElementChild).toCanvas();
+    await w;return await w.get('canvas');
+  }finally{holder.remove();window.scrollTo(sx,sy)}
+}
+async function imgBill(){
+  const {memberId,date}=billCtx;const btn=$('imgBtn');btn.disabled=true;btn.textContent='生成中…';
+  try{
+    const cv=await billCanvas(memberId,date,2);const url=cv.toDataURL('image/jpeg',0.92);
+    const b=billData(memberId,date);const name=`IONE账单_${b.m.name||''}_${date}.jpg`;
+    const el=document.createElement('div');el.id='billImg';
+    el.innerHTML=`<div class="bi-top"><button class="cam-btn" onclick="this.closest('#billImg').remove()">✕ 关闭</button>
+      ${IS_MOBILE?'':`<a class="cam-btn" href="${url}" download="${esc(name)}">⬇ 下载图片</a>`}</div>
+      <div class="bi-tip">${IS_MOBILE?'长按图片 →「保存图片」到相册，或「发送给朋友」直接发给顾客':'右键图片另存，或点右上角下载'}</div>
+      <div class="bi-body"><img src="${url}" alt="账单"></div>`;
+    document.body.appendChild(el);
+  }catch(e){console.error(e);toast('账单图片生成失败，请稍后重试')}
+  btn.disabled=false;btn.textContent='🖼 账单图片';
+}
 async function pdfBill(){
   const {memberId,date}=billCtx;const btn=$('pdfBtn');btn.disabled=true;btn.textContent='生成中…';
   try{
@@ -1059,8 +1142,8 @@ async function pdfBill(){
       .from(holder.firstElementChild).save();}
     finally{holder.remove();window.scrollTo(sx,sy)}
     toast('PDF 已生成');
-  }catch(e){console.error(e);toast('PDF 生成失败，可改用「打印」→ 存储为 PDF')}
-  btn.disabled=false;btn.textContent='⬇ 下载 PDF';
+  }catch(e){console.error(e);toast('PDF 生成失败，可改用「账单图片」或「打印」')}
+  btn.disabled=false;btn.textContent='⬇ PDF';
 }
 
 /* ---------- work detail / tags ---------- */
