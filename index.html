@@ -303,6 +303,8 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
 .btn.pulse{box-shadow:0 0 0 3px rgba(185,112,122,.35);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(185,112,122,.12)}}
 .chip .tp{color:var(--accent-d);font-weight:700;font-size:12px}.chip.on .tp{color:inherit}
+.stags{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}.stag-l{font-size:11px;line-height:1.6;padding:0 6px;border-radius:6px;background:var(--accent-l);color:var(--accent-d);white-space:nowrap}
+.stags.bt{margin-left:8px}.stags.bt .stag-l{font-size:12px}
 </style>
 </head>
 <body>
@@ -498,7 +500,7 @@ function renderMain(){
     if(t.type==='recharge'){run+=+t.amount||0;
       return `<tr class="rc"><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">充值${t.payMethod?`<span class="tag">${esc(t.payMethod)}</span>`:''}${t.levelName?`<span class="tag g">${esc(t.levelName)}</span>`:(t.discount?`<span class="tag g">${discLabel(t.discount)}</span>`:'')}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${money(t.amount)}</td><td></td><td><b>${money(run)}</b></td><td>${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`}
     run-=+t.paid||0;
-    return `<tr><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">${esc(t.item)}${t.staff?'<span class="tag">'+esc(t.staff)+'</span>':''}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${esc(t.origText||money(t.orig))}</td><td>${money(t.paid)}</td><td>${money(run)}</td><td style="white-space:nowrap">${!ts.slice(0,i).some(x=>x.date===t.date&&x.type!=='recharge')?`<button class="billbtn" onclick="openBill('${m.id}','${t.date}')">账单${worksOf(m.id,t.date).length?' 📷'+worksOf(m.id,t.date).length:''}</button> `:''}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`;
+    return `<tr><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">${esc(t.item)}${styleTagsHTML(t)}${t.staff?'<span class="tag">'+esc(t.staff)+'</span>':''}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${esc(t.origText||money(t.orig))}</td><td>${money(t.paid)}</td><td>${money(run)}</td><td style="white-space:nowrap">${!ts.slice(0,i).some(x=>x.date===t.date&&x.type!=='recharge')?`<button class="billbtn" onclick="openBill('${m.id}','${t.date}')">账单${worksOf(m.id,t.date).length?' 📷'+worksOf(m.id,t.date).length:''}</button> `:''}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`;
   }).join('');
   const bal=balanceOf(m);
   $('main').innerHTML=`
@@ -667,7 +669,7 @@ function adminFlow(){
   </div>
   <div class="box" style="padding:0"><div style="padding:12px 16px;border-bottom:1px solid var(--line)" class="sub">${ts.length} 条 · 充值 <b style="color:var(--green)">${fmtMoney(sumR)}</b> · 消费 <b style="color:var(--accent-d)">${fmtMoney(sumC)}</b></div>
   <div style="overflow-x:auto"><table><thead><tr><th>日期</th><th class="l">会员</th><th>类型</th><th class="l">项目</th><th>美甲师</th><th class="r">原价</th><th class="r">实扣/充值</th><th></th></tr></thead><tbody>
-  ${ts.slice(0,500).map(t=>`<tr class="${t.type==='recharge'?'rc':''}"><td>${shortDate(t.date)}<div class="sub">${(t.date||'').slice(0,4)}</div></td><td class="l"><span class="lnk" onclick="select('${t.memberId}')">${esc(memberName(t.memberId))}</span></td><td>${t.type==='recharge'?'<span class="tag g">充值</span>':'<span class="tag">消费</span>'}</td><td class="l">${t.type==='recharge'?((t.payMethod?`<span class="tag">${esc(t.payMethod)}</span> `:'')+(t.note?esc(t.note):(t.payMethod?'':'—'))):esc(t.item)+(t.note?'<div class="sub">'+esc(t.note)+'</div>':'')}</td><td>${esc(t.staff||'')}</td><td class="r">${t.type==='recharge'?'':esc(t.origText||money(t.orig))}</td><td class="r"><b>${money(t.type==='recharge'?t.amount:t.paid)}</b></td><td style="white-space:nowrap">${t.type==='recharge'?'':`<button class="billbtn" onclick="openBill('${t.memberId}','${t.date}')">账单</button> `}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="sub" style="padding:30px">没有符合条件的记录</td></tr>'}
+  ${ts.slice(0,500).map(t=>`<tr class="${t.type==='recharge'?'rc':''}"><td>${shortDate(t.date)}<div class="sub">${(t.date||'').slice(0,4)}</div></td><td class="l"><span class="lnk" onclick="select('${t.memberId}')">${esc(memberName(t.memberId))}</span></td><td>${t.type==='recharge'?'<span class="tag g">充值</span>':'<span class="tag">消费</span>'}</td><td class="l">${t.type==='recharge'?((t.payMethod?`<span class="tag">${esc(t.payMethod)}</span> `:'')+(t.note?esc(t.note):(t.payMethod?'':'—'))):esc(t.item)+styleTagsHTML(t)+(t.note?'<div class="sub">'+esc(t.note)+'</div>':'')}</td><td>${esc(t.staff||'')}</td><td class="r">${t.type==='recharge'?'':esc(t.origText||money(t.orig))}</td><td class="r"><b>${money(t.type==='recharge'?t.amount:t.paid)}</b></td><td style="white-space:nowrap">${t.type==='recharge'?'':`<button class="billbtn" onclick="openBill('${t.memberId}','${t.date}')">账单</button> `}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="sub" style="padding:30px">没有符合条件的记录</td></tr>'}
   </tbody></table></div>${ts.length>500?'<div class="sub" style="padding:10px 16px">仅显示最近 500 条，请缩小日期范围</div>':''}</div>`;
 }
 function adminSettings(){
@@ -693,6 +695,7 @@ function adminSettings(){
     <div class="acts"><button class="btn sec sm" onclick="copyBackup()">复制备份数据</button><button class="btn sec sm" onclick="openImport()">从备份恢复</button></div></div>`;
 }
 function tagRow(n,p){return `<div class="set-row"><input class="inp tname" placeholder="标签名，如 猫眼" value="${esc(n||'')}"><input class="inp price tprice" placeholder="加价" inputmode="decimal" value="${p?esc(String(p)):''}"><button class="x" style="opacity:1" onclick="this.parentNode.remove()">删除</button></div>`}
+function styleTagsHTML(t,cls){const ts=t.styleTags||[];return ts.length?`<span class="stags ${cls||''}">${ts.map(x=>`<span class="stag-l">${esc(x)}${tagPrice(x)?` +${money(tagPrice(x))}`:''}</span>`).join('')}</span>`:''}
 function tagPrice(t){return +((settings.tagPrices||{})[t])||0}
 function itemRow(it){return `<div class="set-row"><input class="inp iname" placeholder="项目名称" value="${esc(it.name)}"><input class="inp price iprice" placeholder="原价" inputmode="decimal" value="${esc(it.price)}"><button class="x" style="opacity:1" onclick="this.parentNode.remove()">删除</button></div>`}
 async function doSaveSettings(){
@@ -1069,7 +1072,7 @@ function billHTML(memberId,date,forPrint){
       ${b.staff?`<div><span>美甲师</span>${esc(b.staff)}</div>`:''}
     </div>
     <table class="bill-t"><thead><tr><th class="l">项目</th><th class="r">原价</th><th class="r">实收</th></tr></thead><tbody>
-      ${b.items.map(t=>`<tr><td class="l">${esc(t.item)}${t.origText?`<div class="sub">${esc(t.origText)}</div>`:''}</td><td class="r">${money(t.orig)}</td><td class="r">${money(t.paid)}</td></tr>`).join('')||'<tr><td colspan="3" class="sub" style="text-align:center">当天没有消费记录</td></tr>'}
+      ${b.items.map(t=>`<tr><td class="l">${esc(t.item)}${styleTagsHTML(t,'bt')}${t.origText?`<div class="sub">${esc(t.origText)}</div>`:''}</td><td class="r">${money(t.orig)}</td><td class="r">${money(t.paid)}</td></tr>`).join('')||'<tr><td colspan="3" class="sub" style="text-align:center">当天没有消费记录</td></tr>'}
       ${b.recharges.map(t=>`<tr class="rc"><td class="l">会员卡充值${t.payMethod?`（${esc(t.payMethod)}）`:''}${t.note?`<div class="sub">${esc(t.note)}</div>`:''}</td><td class="r"></td><td class="r">+${money(t.amount)}</td></tr>`).join('')}
     </tbody></table>
     <div class="bill-sum">
