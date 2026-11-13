@@ -1051,10 +1051,14 @@ async function pdfBill(){
     await hydrateImgs(holder);
     await Promise.all([...holder.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
     const b=billData(memberId,date);
-    await html2pdf().set({margin:[8,8,8,8],filename:`IONE账单_${b.m.name||''}_${date}.pdf`,image:{type:'jpeg',quality:0.92},
+    // 部分浏览器（尤其 Safari）在页面滚动后截图会整体下移/空白：先回到顶部再生成，完成后恢复
+    const sx=window.scrollX,sy=window.scrollY;window.scrollTo(0,0);
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    try{await html2pdf().set({margin:[8,8,8,8],filename:`IONE账单_${b.m.name||''}_${date}.pdf`,image:{type:'jpeg',quality:0.92},
       html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:800},jsPDF:{unit:'mm',format:'a5',orientation:'portrait'},pagebreak:{mode:['css','legacy']}})
-      .from(holder.firstElementChild).save();
-    holder.remove();toast('PDF 已生成');
+      .from(holder.firstElementChild).save();}
+    finally{holder.remove();window.scrollTo(sx,sy)}
+    toast('PDF 已生成');
   }catch(e){console.error(e);toast('PDF 生成失败，可改用「打印」→ 存储为 PDF')}
   btn.disabled=false;btn.textContent='⬇ 下载 PDF';
 }
