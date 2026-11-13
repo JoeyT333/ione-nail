@@ -302,6 +302,7 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
 @media (max-width:760px){.save-bar{bottom:calc(72px + env(safe-area-inset-bottom))}.save-bar .sub{display:none}.save-bar .btn{flex:1}}
 .btn.pulse{box-shadow:0 0 0 3px rgba(185,112,122,.35);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(185,112,122,.12)}}
+.chip .tp{color:var(--accent-d);font-weight:700;font-size:12px}.chip.on .tp{color:inherit}
 </style>
 </head>
 <body>
@@ -683,20 +684,24 @@ function adminSettings(){
   <div class="box" style="margin-bottom:16px"><h4>提醒规则</h4>
     <div class="row2" style="margin-top:8px"><div class="f"><label>余额低于（元）提醒续卡</label><input class="inp" style="width:100%" id="setLow" inputmode="decimal" value="${esc(s.lowBalance)}"></div>
     <div class="f"><label>超过几天没来算沉睡</label><input class="inp" style="width:100%" id="setSleep" inputmode="numeric" value="${esc(s.sleepDays)}"></div></div></div>
-  <div class="box" style="margin-bottom:16px"><h4>作品标签</h4><div class="cap">每行一个，给作品照片打标签时可直接点选</div>
-    <textarea class="inp" id="setTags" style="min-height:110px;font-family:inherit;font-size:14px">${esc((s.tags&&s.tags.length?s.tags:DEFAULT_TAGS).join('\n'))}</textarea></div>
+  <div class="box" style="margin-bottom:16px"><h4>款式标签 · 加价</h4><div class="cap">标签用于作品分类。填了加价的标签，消费时选中会在项目基础价上加钱（例：美甲 288 + 猫眼 50 = 338）；不加价的留空。</div>
+    <div id="tagRows">${(s.tags&&s.tags.length?s.tags:DEFAULT_TAGS).map(t=>tagRow(t,(s.tagPrices||{})[t])).join('')}</div>
+    <button class="btn sec sm" onclick="$('tagRows').insertAdjacentHTML('beforeend',tagRow('',''))">+ 添加标签</button></div>
   </div></div>
   <div class="save-bar"><span class="sub">修改价目、级别、收款码、标签等后，记得点保存</span><button class="btn pri" id="setSave" onclick="doSaveSettings()">保存全部设置</button></div>
   <div class="box"><h4>数据备份</h4><div class="cap">复制全部数据（会员、流水、设置）保存到备忘录或微信收藏，以防万一</div>
     <div class="acts"><button class="btn sec sm" onclick="copyBackup()">复制备份数据</button><button class="btn sec sm" onclick="openImport()">从备份恢复</button></div></div>`;
 }
+function tagRow(n,p){return `<div class="set-row"><input class="inp tname" placeholder="标签名，如 猫眼" value="${esc(n||'')}"><input class="inp price tprice" placeholder="加价" inputmode="decimal" value="${p?esc(String(p)):''}"><button class="x" style="opacity:1" onclick="this.parentNode.remove()">删除</button></div>`}
+function tagPrice(t){return +((settings.tagPrices||{})[t])||0}
 function itemRow(it){return `<div class="set-row"><input class="inp iname" placeholder="项目名称" value="${esc(it.name)}"><input class="inp price iprice" placeholder="原价" inputmode="decimal" value="${esc(it.price)}"><button class="x" style="opacity:1" onclick="this.parentNode.remove()">删除</button></div>`}
 async function doSaveSettings(){
   const items=[...document.querySelectorAll('#itemRows .set-row')].map(r=>({name:r.querySelector('.iname').value.trim(),price:r.querySelector('.iprice').value.trim()})).filter(i=>i.name);
   const staff=$('setStaff').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  const tags=$('setTags').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const tagRowsData=[...document.querySelectorAll('#tagRows .set-row')].map(r=>({n:r.querySelector('.tname').value.trim(),p:r.querySelector('.tprice').value.trim()})).filter(t=>t.n);
+  const tags=[...new Set(tagRowsData.map(t=>t.n))];const tagPrices={};tagRowsData.forEach(t=>{const v=parseFloat(t.p);if(v>0)tagPrices[t.n]=v});
   const lv=readLevels();if(!lv.length){toast('至少保留一个会员级别');return}
-  const s={...settings,items,staff,tags,levels:lv,payQrs:readQrs(),shopName:$('setShop').value.trim()||'IONE NAIL',logo:window._logo===undefined?(settings.logo||''):window._logo,lowBalance:+$('setLow').value||0,sleepDays:+$('setSleep').value||45};
+  const s={...settings,items,staff,tags,tagPrices,levels:lv,payQrs:readQrs(),shopName:$('setShop').value.trim()||'IONE NAIL',logo:window._logo===undefined?(settings.logo||''):window._logo,lowBalance:+$('setLow').value||0,sleepDays:+$('setSleep').value||45};
   $('setSave').disabled=true;
   try{await saveSettings(s);settings=s;applyBrand();renderAdmin(true);toast('设置已保存')}catch(e){}
   if($('setSave'))$('setSave').disabled=false;
@@ -779,7 +784,8 @@ function openConsume(){
   const staff=settings.staff||[];
   openModal(`<h3>消费 · ${esc(m.name)}</h3>
   <div class="f"><label>消费项目</label><input id="cItem" value="${esc(items[0].name)}"><div class="chips">${items.map((it,i)=>`<button class="chip ${i===0?'on':''}" data-p="${esc(it.price)}" onclick="pickItem(this)">${esc(it.name)}${it.price?' '+esc(it.price):''}</button>`).join('')}</div></div>
-  <div class="row2"><div class="f"><label>项目原价</label><input id="cOrig" inputmode="decimal" placeholder="可写 288+10+15" value="${esc(items[0].price||'')}"><div class="hint">多项可用 + 相加</div></div>
+  <div class="f"><label>款式（可多选，带加价的会自动加到原价）</label><div class="chips" id="cTags">${(settings.tags&&settings.tags.length?settings.tags:DEFAULT_TAGS).slice().sort((a,b)=>(tagPrice(b)>0)-(tagPrice(a)>0)).map(t=>`<button type="button" class="chip stag" data-t="${esc(t)}" onclick="toggleStyleTag(this)">${esc(t)}${tagPrice(t)?` <span class="tp">+${money(tagPrice(t))}</span>`:''}</button>`).join('')}</div></div>
+  <div class="row2"><div class="f"><label>项目原价</label><input id="cOrig" inputmode="decimal" placeholder="可写 288+10+15" value="${esc(items[0].price||'')}"><div class="hint">基础价 + 款式加价，也可手动改</div></div>
   <div class="f"><label>日期</label><input id="cDate" type="date" value="${today()}"></div></div>
   <div class="row2"><div class="f"><label>折后价格（自动计算，可改）</label><input id="cPaid" inputmode="decimal"></div>
   <div class="f"><label>美甲师</label><select id="cStaff"><option value="">不指定</option>${staff.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div></div>
@@ -796,11 +802,20 @@ function openConsume(){
     const item=$('cItem').value.trim()||'消费';const origText=$('cOrig').value.trim();const orig=sumExpr(origText);
     const paid=+$('cPaid').value;if($('cPaid').value===''||!(paid>=0)){toast('请填写价格');return}
     $('cSave').disabled=true;
-    try{await saveTxn({id:uid('t'),memberId:m.id,type:'consume',item,orig,origText:/[+＋]/.test(origText)?origText:'',paid:Math.round(paid*100)/100,staff:$('cStaff').value,date:$('cDate').value||today(),note:$('cNote').value.trim(),createdAt:Date.now()});
+    const styleTags=[...document.querySelectorAll('#cTags .chip.on')].map(c=>c.dataset.t);
+    try{await saveTxn({id:uid('t'),memberId:m.id,type:'consume',item,orig,origText:/[+＋]/.test(origText)?origText:'',styleTags,paid:Math.round(paid*100)/100,staff:$('cStaff').value,date:$('cDate').value||today(),note:$('cNote').value.trim(),createdAt:Date.now()});
       await touchMember(m);closeModal();toast('已扣款 '+fmtMoney(paid))}catch(e){$('cSave').disabled=false}
   };
 }
-function pickItem(b){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');$('cItem').value=b.textContent.replace(/\s[\d.+]+$/,'');if(b.dataset.p){$('cOrig').value=b.dataset.p;window._cUpd&&window._cUpd()}}
+function pickItem(b){b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');$('cItem').value=b.textContent.replace(/\s[\d.+]+$/,'');if(b.dataset.p){$('cOrig').value=b.dataset.p;applyStyleTags()}}
+/* 款式加价：原价 = 基础价 + 选中标签的加价，写成 288+50猫眼+80法式 方便账单上看清楚 */
+function toggleStyleTag(b){b.classList.toggle('on');applyStyleTags()}
+function applyStyleTags(){
+  const el=$('cOrig');if(!el)return;
+  const base=String(el.value).split(/[+＋]/)[0].trim();
+  const extra=[...document.querySelectorAll('#cTags .chip.on')].filter(c=>tagPrice(c.dataset.t)>0).map(c=>`+${money(tagPrice(c.dataset.t))}${c.dataset.t}`).join('');
+  el.value=base+extra;window._cUpd&&window._cUpd();
+}
 async function touchMember(m){const cur=members.find(x=>x.id===m.id)||m;try{await saveMember({...cur,updatedAt:Date.now()})}catch(e){}}
 
 function openRecharge(){
@@ -932,7 +947,7 @@ function loadImageFile(file){
 async function storeCanvas(full,ctx){
   const thumb=drawCover(full,full.width,full.height,TH_W,TH_H);
   const id=uid('w');const base=`${ctx.memberId}/${ctx.date}/${id}`;
-  const w={id,memberId:ctx.memberId,date:ctx.date,path:base+'.jpg',thumb:base+'_t.jpg',tags:[],note:'',
+  const w={id,memberId:ctx.memberId,date:ctx.date,path:base+'.jpg',thumb:base+'_t.jpg',tags:ctx.tags||[],note:'',
     items:ctx.items||[],staff:ctx.staff||'',createdAt:Date.now()};
   if(mode==='sb'){
     await uploadBlob(w.path,await toBlob(full,0.85));
@@ -1087,7 +1102,7 @@ function renderBill(){
     ${billHTML(memberId,date)}`;
   hydrateImgs($('modal'));
 }
-function billPhotoCtx(){const b=billData(billCtx.memberId,billCtx.date);return {memberId:billCtx.memberId,date:billCtx.date,items:b.items.map(t=>t.item),staff:b.staff}}
+function billPhotoCtx(){const b=billData(billCtx.memberId,billCtx.date);return {memberId:billCtx.memberId,date:billCtx.date,items:b.items.map(t=>t.item),staff:b.staff,tags:[...new Set(b.items.flatMap(t=>t.styleTags||[]))]}}
 function closeBill(){billCtx=null;closeModal()}
 function printBill(){
   const {memberId,date}=billCtx;
