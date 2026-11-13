@@ -289,7 +289,7 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
   .bill-tools{gap:6px}
   .bill-tools .btn{padding:7px 10px;font-size:13px}
   .bill-tools span[style*="flex:1"]{display:none}
-  .toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+  .toast{bottom:calc(140px + env(safe-area-inset-bottom))!important}
   .lv-row{grid-template-columns:36px minmax(0,1fr) minmax(0,120px);padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
   .lv-row>*{min-width:0}
   .lv-row .lv-c{grid-row:1;grid-column:1}.lv-row .lv-n{grid-row:1;grid-column:2}.lv-row .lv-d{grid-row:1;grid-column:3}
@@ -298,6 +298,10 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
   .billbtn{padding:3px 6px;font-size:12px}
   td,th{padding:8px 3px}
 }
+.save-bar{position:sticky;bottom:12px;z-index:4;margin-bottom:16px;display:flex;align-items:center;justify-content:flex-end;gap:12px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(60,40,30,.12);margin-top:4px}
+@media (max-width:760px){.save-bar{bottom:calc(72px + env(safe-area-inset-bottom))}.save-bar .sub{display:none}.save-bar .btn{flex:1}}
+.btn.pulse{box-shadow:0 0 0 3px rgba(185,112,122,.35);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(185,112,122,.12)}}
 </style>
 </head>
 <body>
@@ -681,8 +685,8 @@ function adminSettings(){
     <div class="f"><label>超过几天没来算沉睡</label><input class="inp" style="width:100%" id="setSleep" inputmode="numeric" value="${esc(s.sleepDays)}"></div></div></div>
   <div class="box" style="margin-bottom:16px"><h4>作品标签</h4><div class="cap">每行一个，给作品照片打标签时可直接点选</div>
     <textarea class="inp" id="setTags" style="min-height:110px;font-family:inherit;font-size:14px">${esc((s.tags&&s.tags.length?s.tags:DEFAULT_TAGS).join('\n'))}</textarea></div>
-  <button class="btn pri" id="setSave" onclick="doSaveSettings()">保存设置</button>
   </div></div>
+  <div class="save-bar"><span class="sub">修改价目、级别、收款码、标签等后，记得点保存</span><button class="btn pri" id="setSave" onclick="doSaveSettings()">保存全部设置</button></div>
   <div class="box"><h4>数据备份</h4><div class="cap">复制全部数据（会员、流水、设置）保存到备忘录或微信收藏，以防万一</div>
     <div class="acts"><button class="btn sec sm" onclick="copyBackup()">复制备份数据</button><button class="btn sec sm" onclick="openImport()">从备份恢复</button></div></div>`;
 }
@@ -809,7 +813,7 @@ function openRecharge(){
   <div class="calc" id="rCalc">累计充值 ${fmtMoney(rechargeTotal(m))}</div>
   <div class="f"><label>收款方式</label><div class="chips paym" id="rPay">${[...payQrs().map(q=>q.name),'现金','其他'].map((n,i)=>`<button type="button" class="chip ${i===0?'on':''}" data-n="${esc(n)}" onclick="document.querySelectorAll('#rPay .chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">${esc(n)}</button>`).join('')}</div></div>
   <div class="f"><label>赠送 / 备注</label><input id="rNote" placeholder="如：送一次手部护理"></div>
-  <div class="mf">${payQrs().length?`<button class="btn pri" id="rQr" style="margin-right:auto">📱 给顾客扫码</button>`:''}<button class="btn sec" onclick="closeModal()">取消</button><button class="btn grn" id="rSave">${payQrs().length?'已收款，确认充值':'确认充值'}</button></div>`);
+  <div class="mf"><button class="btn pri" id="rQr" style="margin-right:auto">📱 收款二维码</button><button class="btn sec" onclick="closeModal()">取消</button><button class="btn grn" id="rSave">${payQrs().length?'已收款，确认充值':'确认充值'}</button></div>`);
   const rUpd=()=>{const a=+$('rAmt').value||0,t=rechargeTotal(m)+a,nl=m.levelMode==='manual'?lv0:autoLevelFor(t);
     $('rCalc').innerHTML=`充值后余额 <b>${fmtMoney(balanceOf(m)+a)}</b> · 累计充值 <b>${fmtMoney(t)}</b>`+(nl&&lv0&&nl.id!==lv0.id?`<br>🎉 将升级为 ${levelBadge(nl)}，享 <b>${discLabel(nl.discount)}</b>${m.discMode==='custom'?'（该会员为自定义折扣，折扣不变）':''}`:'')};
   $('rAmt').oninput=rUpd;document.querySelectorAll('.modal .chip').forEach(c=>c.addEventListener('click',()=>setTimeout(rUpd)));
@@ -822,8 +826,9 @@ function openRecharge(){
     await saveMember({...cur,note:gift&&!cur.note?gift:cur.note,updatedAt:Date.now()});
     closeModal();toast(nl&&lv0&&nl.id!==lv0.id?`已充值 ${fmtMoney(amt)}，升级为${nl.name}！`:'已充值 '+fmtMoney(amt));
   };
-  if($('rQr'))$('rQr').onclick=()=>{
-    const amt=+$('rAmt').value;if(!(amt>0)){toast('请先填写充值金额');return}
+  $('rQr').onclick=()=>{
+    if(!payQrs().length){noPayQr();return}
+    const amt=+$('rAmt').value||0;
     const sel=payQrs().find(q=>q.name===payName());
     showPayQr(m,amt,sel&&sel.id,async(name)=>{await doRecharge(name)});
   };
@@ -1422,11 +1427,23 @@ function brandBox(){
       <div style="flex:1;min-width:200px">
         <div class="f"><label>店铺名称</label><input class="inp" style="width:100%" id="setShop" value="${esc(shopName())}"></div>
         <div class="acts"><label class="btn sec sm" style="cursor:pointer">上传 Logo<input type="file" accept="image/*" style="display:none" onchange="pickLogo(this.files[0])"></label>
-        <button class="btn sec sm" onclick="window._logo='';$('logoPrev').innerHTML='<span class=sub>无 Logo</span>'">移除</button></div>
+        <button class="btn sec sm" onclick="window._logo='';$('logoPrev').innerHTML='<span class=sub>无 Logo</span>';$('brandSave').classList.add('pulse')">移除</button>
+        <button class="btn pri sm" id="brandSave" onclick="saveBrand()">保存店铺信息</button></div>
         <div class="hint">建议方形、透明背景 PNG，会自动缩小</div>
       </div></div></div>`;
 }
-async function pickLogo(f){if(!f)return;try{window._logo=await readLogoFile(f);$('logoPrev').innerHTML=`<img src="${window._logo}" alt="">`}catch(e){toast('图片无法读取')}}
+async function pickLogo(f){if(!f)return;try{window._logo=await readLogoFile(f);$('logoPrev').innerHTML=`<img src="${window._logo}" alt="">`;$('brandSave').classList.add('pulse')}catch(e){toast('图片无法读取')}}
+/* 只保存店铺名称和 Logo，不影响页面上其他还没保存的修改 */
+async function saveBrand(){
+  if(!need('settings'))return;
+  const s={...settings,shopName:$('setShop').value.trim()||'IONE NAIL',logo:window._logo===undefined?(settings.logo||''):window._logo};
+  const btn=$('brandSave');btn.disabled=true;
+  try{
+    if(mode==='sb')await upsert('config','settings',s);else{settings=s;lsSave()}
+    settings=s;window._logo=undefined;applyBrand();btn.classList.remove('pulse');toast('店铺信息已保存')
+  }catch(e){}
+  btn.disabled=false;
+}
 function levelRow(l){
   return `<div class="lv-row" data-id="${esc(l.id||uid('lv'))}">
     <input type="color" class="lv-c" value="${esc(l.color||'#8a7f7a')}" title="颜色">
@@ -1481,6 +1498,14 @@ function readQrs(){
   return [...document.querySelectorAll('#qrRows .qr-row')].map(r=>({id:r.dataset.id,name:r.querySelector('.qr-n').value.trim()||'收款码',img:r.querySelector('.qr-img').value})).filter(q=>q.img);
 }
 /* 给顾客扫码的全屏页 */
+function goUploadQr(){const p=$('payShow');if(p)p.remove();closeModal();location.hash='#admin-settings';setTimeout(()=>{const e=$('qrRows');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},400)}
+function noPayQr(){
+  const el=document.createElement('div');el.id='payShow';
+  el.innerHTML=`<div class="pay-card"><h3 style="margin-bottom:8px">还没有收款二维码</h3>
+    <div class="sub" style="margin-bottom:16px">${can('settings')?'先到「店铺 → 店铺设置 → 收款二维码」上传微信 / 支付宝收款码，之后这里点一下就能给顾客扫码。':'请联系店铺管理员在「店铺设置」里上传收款二维码。'}</div>
+    <div class="pay-acts"><button class="btn sec" onclick="this.closest('#payShow').remove()">返回</button>${can('settings')?'<button class="btn pri" onclick="goUploadQr()">去上传</button>':''}</div></div>`;
+  document.body.appendChild(el);
+}
 function showPayQr(m,amt,qrId,onPaid){
   const qs=payQrs();if(!qs.length){toast('还没有上传收款码，请到 店铺 → 店铺设置 上传');return}
   let cur=qs.find(q=>q.id===qrId)||qs[0];
@@ -1490,14 +1515,14 @@ function showPayQr(m,amt,qrId,onPaid){
       <div class="pay-shop">${logoImg('pay-logo')}<span>${esc(shopName())}</span></div>
       ${qs.length>1?`<div class="seg" style="margin:4px auto 12px">${qs.map(q=>`<button class="${q.id===cur.id?'on':''}" data-q="${esc(q.id)}">${esc(q.name)}</button>`).join('')}</div>`:`<div class="sub" style="margin-bottom:10px">${esc(cur.name)}</div>`}
       <img class="pay-qr" src="${cur.img}" alt="收款码">
-      <div class="pay-amt">¥${money(amt)}</div>
+      ${amt>0?`<div class="pay-amt">¥${money(amt)}</div>`:''}
       <div class="sub">会员 ${esc(m.name)} · 会员卡充值</div>
-      <div class="sub" style="margin-top:4px">请扫码支付，付款时请输入以上金额</div>
-      <div class="pay-acts"><button class="btn sec" id="payBack">返回</button><button class="btn grn" id="payOk">已收款，确认充值</button></div>
-      <div class="hint" style="margin-top:8px">请在自己手机上确认到账后再点确认</div></div>`;
+      <div class="sub" style="margin-top:4px">${amt>0?'请扫码支付，付款时请输入以上金额':'请扫码支付'}</div>
+      <div class="pay-acts"><button class="btn sec" id="payBack">返回</button>${amt>0?'<button class="btn grn" id="payOk">已收款，确认充值</button>':''}</div>
+      <div class="hint" style="margin-top:8px">${amt>0?'请在自己手机上确认到账后再点确认':'收款后点「返回」，填写金额再点「确认充值」记入会员卡'}</div></div>`;
     el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{cur=qs.find(q=>q.id===b.dataset.q);draw()});
     el.querySelector('#payBack').onclick=()=>el.remove();
-    el.querySelector('#payOk').onclick=async()=>{const b=el.querySelector('#payOk');b.disabled=true;b.textContent='记录中…';
+    if(el.querySelector('#payOk'))el.querySelector('#payOk').onclick=async()=>{const b=el.querySelector('#payOk');b.disabled=true;b.textContent='记录中…';
       try{await onPaid(cur.name);el.remove()}catch(e){b.disabled=false;b.textContent='已收款，确认充值'}};
   };
   draw();document.body.appendChild(el);
