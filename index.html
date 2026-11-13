@@ -251,6 +251,9 @@ textarea.inp{width:100%;min-height:120px;font-family:ui-monospace,monospace;font
 .show-nav{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:48px;padding:20px;z-index:2;opacity:.7}
 .show-nav.l{left:4px}.show-nav.r{right:4px}
 @media (max-width:760px){.wk{grid-template-columns:1fr}.works{padding:12px}.wgrid{grid-template-columns:repeat(2,1fr);gap:10px}.bill{padding:18px 14px}.bill-photos{grid-template-columns:repeat(2,1fr)}.modal.wide{padding:14px}}
+.wmeta{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.wprice{display:inline-block;font-size:12px;font-weight:700;color:var(--accent-d,#9a4a5a);background:var(--accent-l,#f6e3e6);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.show-price{font-size:20px;font-weight:700;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1067,9 +1070,11 @@ function openWork(id,present){
     <div class="wk-img">${imgTag(w,true)}</div>
     <div class="wk-side">
       ${worksFilter.hideInfo?'':`<div class="sub">${w.date} · <span class="lnk" onclick="closeBill();select('${w.memberId}')">${esc(m.name||'')}</span>${w.staff?' · '+esc(w.staff):''}</div>`}
-      <div style="margin:6px 0 12px;font-weight:500">${esc((w.items||[]).join('、')||'作品')}</div>
+      <div style="margin:6px 0 12px;font-weight:500">${esc((w.items||[]).join('、')||'作品')}${workPrice(w)>0?` <span class="wprice">原价 ¥${money(workPrice(w))}</span>`:''}</div>
       <div class="f"><label>标签（点选，可多选）</label><div class="chips" id="wkTags">${tags.map(t=>`<button class="chip ${(w.tags||[]).includes(t)?'on':''}" data-t="${esc(t)}" onclick="this.classList.toggle('on')">${esc(t)}</button>`).join('')}</div>
         <div style="display:flex;gap:6px;margin-top:8px"><input class="inp" id="wkNew" placeholder="新标签，回车添加" onkeydown="if(event.key==='Enter'){addTagChip()}"><button class="btn sec sm" onclick="addTagChip()">添加</button></div></div>
+      <div class="f"><label>案例原价（元，不打折）</label><input id="wkPrice" type="number" inputmode="decimal" min="0" step="0.01" value="${(w.price!==undefined&&w.price!==null&&w.price!=='')?esc(String(w.price)):''}" placeholder="${workAutoPrice(w)>0?'默认取当天消费原价 ¥'+money(workAutoPrice(w)):'例如 388'}">
+        <div class="hint">不填就自动用当天消费记录的原价；填了以这里为准</div></div>
       <div class="f"><label>说明</label><input id="wkNote" value="${esc(w.note||'')}" placeholder="如：秋冬酒红猫眼 + 金箔"></div>
       <div class="mf"><button class="btn dng" style="margin-right:auto" onclick="delWorkAsk('${w.id}')">删除照片</button>
         <button class="btn sec" onclick="${prevBill?'renderBill()':'closeBill()'}">${prevBill?'返回账单':'关闭'}</button>
@@ -1085,7 +1090,8 @@ async function saveWorkTags(id){
   const w=works.find(x=>x.id===id);if(!w)return;
   const tags=[...document.querySelectorAll('#wkTags .chip.on')].map(c=>c.dataset.t);
   $('wkSave').disabled=true;
-  try{await saveWork({...w,tags,note:$('wkNote').value.trim()});toast('已保存');
+  const pv=$('wkPrice').value.trim();const price=pv===''?'':Math.round((+pv||0)*100)/100;
+  try{await saveWork({...w,tags,note:$('wkNote').value.trim(),price});toast('已保存');
     if(billCtx)renderBill();else{closeModal()}refreshAfterPhoto()}
   catch(e){$('wkSave').disabled=false}
 }
@@ -1097,6 +1103,10 @@ function delWorkAsk(id){
 }
 
 /* ---------- works gallery ---------- */
+/* 作品原价：手动填写的优先，否则取当天该会员消费记录的原价合计（不打折） */
+function workAutoPrice(w){return txns.filter(t=>t.type!=='recharge'&&t.memberId===w.memberId&&t.date===w.date).reduce((a,t)=>a+(+t.orig||0),0)}
+function workPrice(w){return (w.price!==undefined&&w.price!==null&&w.price!=='')?+w.price:workAutoPrice(w)}
+function workPriceTag(w,cls){const p=workPrice(w);return p>0?`<span class="${cls||'wprice'}">原价 ¥${money(p)}</span>`:''}
 function filteredWorks(){
   const q=worksFilter.q.trim().toLowerCase();
   return works.filter(w=>(!worksFilter.tags.length||worksFilter.tags.every(t=>(w.tags||[]).includes(t)))
@@ -1119,7 +1129,7 @@ function renderWorks(){
     <div class="sub" style="margin-bottom:10px">${list.length} 件作品${worksFilter.tags.length?' · 同时包含：'+worksFilter.tags.map(esc).join('、'):''}</div>
     ${list.length?`<div class="wgrid">${list.map(w=>`<div class="wcard" onclick="openWork('${w.id}')">${imgTag(w,false,'loading="lazy"')}
       <div class="wcap"><div class="wt">${(w.tags||[]).slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join('')||'<span class="sub">未打标签</span>'}</div>
-      <div class="sub">${w.date}${worksFilter.hideInfo?'':' · '+esc(memberName(w.memberId))}</div></div></div>`).join('')}</div>`
+      <div class="wmeta"><span class="sub">${w.date}${worksFilter.hideInfo?'':' · '+esc(memberName(w.memberId))}</span>${workPriceTag(w)}</div></div></div>`).join('')}</div>`
       :`<div class="empty">${works.length?'没有符合条件的作品':'还没有作品照片<br>在会员账单里点「拍照」或「上传照片」，照片会自动出现在这里'}</div>`}`;
   hydrateImgs(el);
 }
@@ -1141,7 +1151,7 @@ function startShow(start){
 function showRender(){
   const w=showList[showIdx];
   $('showStage').innerHTML=imgTag(w,true);
-  $('showCap').innerHTML=`${(w.tags||[]).map(t=>`<span class="show-tag">${esc(t)}</span>`).join('')}${w.note?`<div style="margin-top:6px">${esc(w.note)}</div>`:''}<div style="opacity:.6;margin-top:6px;font-size:12px">${showIdx+1} / ${showList.length}</div>`;
+  $('showCap').innerHTML=`${workPrice(w)>0?`<div class="show-price">原价 ¥${money(workPrice(w))}</div>`:''}${(w.tags||[]).map(t=>`<span class="show-tag">${esc(t)}</span>`).join('')}${w.note?`<div style="margin-top:6px">${esc(w.note)}</div>`:''}<div style="opacity:.6;margin-top:6px;font-size:12px">${showIdx+1} / ${showList.length}</div>`;
   hydrateImgs($('show'));
   // 预加载下一张
   const n=showList[(showIdx+1)%showList.length];if(n&&mode==='sb')signUrls([n.path]);
