@@ -153,12 +153,80 @@ textarea.inp{width:100%;min-height:120px;font-family:ui-monospace,monospace;font
   .kpis{grid-template-columns:repeat(2,1fr)}
   .grid2,.grid3{grid-template-columns:1fr}
 }
+
+/* ---- bill / photos / works ---- */
+.modal.wide{max-width:760px}
+.bill-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;position:sticky;top:-20px;background:#fff;padding:6px 0;z-index:2}
+.bill{background:#fff;color:#2b2523;max-width:560px;margin:0 auto;border:1px solid var(--line);border-radius:12px;padding:24px 26px;font-variant-numeric:tabular-nums}
+.bill-h{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:12px}
+.bill-logo{font-size:22px;font-weight:700;letter-spacing:2px}
+.bill-sub{font-size:12px;color:var(--muted);letter-spacing:4px;margin-top:2px}
+.bill-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:13px;margin-bottom:12px}
+.bill-meta span{color:var(--muted);margin-right:8px}
+.bill-t{margin-bottom:10px}.bill-t th,.bill-t td{padding:7px 4px;font-size:13px}
+.bill-sum{border-top:2px dashed var(--line);padding-top:10px;font-size:13px}
+.bill-sum div{display:flex;justify-content:space-between;padding:3px 0}
+.bill-sum span{color:var(--muted)}
+.bill-sum .big{font-size:16px;font-weight:700;color:var(--accent-d)}
+.bill-note{font-size:12px;color:var(--muted);margin-top:8px}
+.bill-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.bp{position:relative;aspect-ratio:3/4;background:#f3eeeb;border-radius:8px;overflow:hidden}
+.bp img{width:100%;height:100%;object-fit:cover;display:block}
+.bp-x{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px}
+.bill-foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px;letter-spacing:2px}
+#printArea{display:none}
+@media print{
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block}
+  body.printing{background:#fff}
+  #printArea .bill{border:none;max-width:none;padding:0}
+  .bill-photos{break-inside:avoid}
+  @page{size:A5;margin:10mm}
+}
+/* camera */
+#cam{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;color:#fff}
+.cam-top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;gap:8px}
+.cam-btn{color:#fff;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12)}
+.cam-seg{background:rgba(255,255,255,.12);border:none}.cam-seg button{color:#ddd}
+.cam-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cam-stage video,#camShot,#camOverlay{position:absolute;height:100%;max-width:100%;aspect-ratio:3/4;object-fit:cover}
+#camOverlay{pointer-events:none}
+.cam-tip{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;font-size:13px;background:rgba(0,0,0,.5);padding:8px;border-radius:10px}
+.cam-bottom{display:flex;justify-content:center;gap:12px;align-items:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);box-shadow:0 0 0 3px #fff inset}
+.shutter:active{transform:scale(.94)}
+/* work detail */
+.wk{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.wk-img{aspect-ratio:3/4;background:#f3eeeb;border-radius:12px;overflow:hidden}.wk-img img{width:100%;height:100%;object-fit:cover}
+/* member photos */
+.mph{padding:14px 16px;border-top:1px solid var(--line)}
+.mph-h{display:flex;justify-content:space-between;align-items:center}
+.mph-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.mph-i{flex:0 0 96px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#f3eeeb;cursor:pointer}
+.mph-i img{width:100%;height:100%;object-fit:cover}
+.billbtn{font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--accent-d);background:#fff}
+.billbtn:hover{border-color:var(--accent)}
+/* works gallery */
+.works{padding:16px 24px 40px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.15s}
+.wcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.wcard img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#f3eeeb}
+.wcap{padding:8px 10px}.wt{min-height:22px;margin-bottom:2px}.wt .tag{margin:0 4px 4px 0}
+#show{position:fixed;inset:0;background:#111;z-index:120;display:flex;align-items:center;justify-content:center}
+.show-stage{height:86vh;aspect-ratio:3/4;max-width:92vw}.show-stage img{width:100%;height:100%;object-fit:contain}
+.show-cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:14px}
+.show-tag{display:inline-block;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:14px;margin:0 4px}
+.show-x{position:absolute;top:16px;right:18px;color:#fff;font-size:22px;z-index:2}
+.show-nav{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:48px;padding:20px;z-index:2;opacity:.7}
+.show-nav.l{left:4px}.show-nav.r{right:4px}
+@media (max-width:760px){.wk{grid-template-columns:1fr}.works{padding:12px}.wgrid{grid-template-columns:repeat(2,1fr);gap:10px}.bill{padding:18px 14px}.bill-photos{grid-template-columns:repeat(2,1fr)}.modal.wide{padding:14px}}
 </style>
 </head>
 <body>
 <div class="top">
   <div class="brand">IONE NAIL</div>
-  <nav class="nav"><a href="#" id="navM">会员</a><a href="#admin" id="navA">总后台</a></nav>
+  <nav class="nav"><a href="#" id="navM">会员</a><a href="#admin" id="navA">总后台</a><a href="#works" id="navW">作品集</a></nav>
   <button class="btn pri" onclick="openMember()">+ 新增会员</button>
   <button class="btn sec" id="logoutBtn" style="display:none" onclick="logout()">退出</button>
 </div>
@@ -202,6 +270,7 @@ textarea.inp{width:100%;min-height:120px;font-family:ui-monospace,monospace;font
     <button class="btn pri" id="lgBtn" style="width:100%;padding:11px">登录</button>
   </form>
 </div>
+<section class="view works" id="vWorks"><div id="worksBody"></div></section>
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -272,6 +341,7 @@ async function loadAll(){
     all.push(...data);if(data.length<page)break;from+=page;
   }
   members=all.filter(r=>r.col==='members').map(r=>r.data);
+  works=all.filter(r=>r.col==='works').map(r=>r.data);
   txns=all.filter(r=>r.col==='txns').map(r=>r.data);
   const c=all.find(r=>r.col==='config'&&r.id==='settings');settings={...DEFAULT_SETTINGS,...(c?c.data:{})};
 }
@@ -297,9 +367,9 @@ const inRange=(t,[a,b])=>(t.date||'')>=a&&(t.date||'')<=b;
 /* ---------- routing ---------- */
 function route(){
   const h=location.hash.replace('#','');
-  const admin=h.startsWith('admin');
-  $('vMembers').classList.toggle('on',!admin);$('vAdmin').classList.toggle('on',admin);
-  $('navM').classList.toggle('on',!admin);$('navA').classList.toggle('on',admin);
+  const admin=h.startsWith('admin'),wk=h==='works';
+  $('vMembers').classList.toggle('on',!admin&&!wk);$('vAdmin').classList.toggle('on',admin);$('vWorks').classList.toggle('on',wk);
+  $('navM').classList.toggle('on',!admin&&!wk);$('navA').classList.toggle('on',admin);$('navW').classList.toggle('on',wk);
   document.querySelectorAll('.subnav a').forEach(a=>a.classList.toggle('on',a.dataset.t===(h||'admin')));
   renderAll();
 }
@@ -308,6 +378,7 @@ function curTab(){const h=location.hash.replace('#','');return h.startsWith('adm
 
 /* ---------- render: members ---------- */
 function renderAll(){
+  if(location.hash==='#works'){renderWorks();return}
   if(curTab())renderAdmin();
   else{renderStats();renderList();renderMain()}
 }
@@ -328,7 +399,7 @@ function renderList(){
     <div><div class="n">${esc(m.name)}</div><div class="p">${esc(m.phone||'')}</div></div>
     <div><div class="b ${b<low?'low':''}">${fmtMoney(b)}</div><div class="d">${discLabel(m.discount)}</div></div></div>`}).join('');
 }
-function select(id){selId=id;if(curTab()){location.hash='';}$('wrap').classList.add('detail');renderList();renderMain();window.scrollTo(0,0)}
+function select(id){selId=id;if(curTab()||location.hash==='#works'){location.hash='';}$('wrap').classList.add('detail');renderList();renderMain();window.scrollTo(0,0)}
 function back(){selId=null;$('wrap').classList.remove('detail');renderList();renderMain()}
 function renderMain(){
   const m=members.find(x=>x.id===selId);
@@ -339,7 +410,7 @@ function renderMain(){
     if(t.type==='recharge'){run+=+t.amount||0;
       return `<tr class="rc"><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">充值<span class="tag g">${discLabel(t.discount||m.discount)}</span>${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${money(t.amount)}</td><td></td><td><b>${money(run)}</b></td><td><button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`}
     run-=+t.paid||0;
-    return `<tr><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">${esc(t.item)}${t.staff?'<span class="tag">'+esc(t.staff)+'</span>':''}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${esc(t.origText||money(t.orig))}</td><td>${money(t.paid)}</td><td>${money(run)}</td><td><button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`;
+    return `<tr><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">${esc(t.item)}${t.staff?'<span class="tag">'+esc(t.staff)+'</span>':''}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${esc(t.origText||money(t.orig))}</td><td>${money(t.paid)}</td><td>${money(run)}</td><td style="white-space:nowrap">${showDate?`<button class="billbtn" onclick="openBill('${m.id}','${t.date}')">账单${worksOf(m.id,t.date).length?' 📷'+worksOf(m.id,t.date).length:''}</button> `:''}<button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`;
   }).join('');
   const bal=balanceOf(m);
   $('main').innerHTML=`
@@ -363,7 +434,9 @@ function renderMain(){
     <thead><tr><th>日期</th><th class="l">消费项目</th><th>项目原价</th><th>折后价格</th><th>余额</th><th></th></tr></thead>
     <tbody>${+m.opening?`<tr><td class="date"></td><td class="item sub">期初余额</td><td></td><td></td><td>${money(m.opening)}</td><td></td></tr>`:''}${rows}</tbody>
   </table></div>
-  ${!ts.length?'<div class="empty">还没有记录</div>':''}`;
+  ${!ts.length?'<div class="empty">还没有记录</div>':''}
+  ${memberPhotosHTML(m)}`;
+  hydrateImgs($('main'));
 }
 
 /* ---------- render: admin ---------- */
@@ -503,7 +576,7 @@ function adminFlow(){
   </div>
   <div class="box" style="padding:0"><div style="padding:12px 16px;border-bottom:1px solid var(--line)" class="sub">${ts.length} 条 · 充值 <b style="color:var(--green)">${fmtMoney(sumR)}</b> · 消费 <b style="color:var(--accent-d)">${fmtMoney(sumC)}</b></div>
   <div style="overflow-x:auto"><table><thead><tr><th>日期</th><th class="l">会员</th><th>类型</th><th class="l">项目</th><th>美甲师</th><th class="r">原价</th><th class="r">实扣/充值</th><th></th></tr></thead><tbody>
-  ${ts.slice(0,500).map(t=>`<tr class="${t.type==='recharge'?'rc':''}"><td>${shortDate(t.date)}<div class="sub">${(t.date||'').slice(0,4)}</div></td><td class="l"><span class="lnk" onclick="select('${t.memberId}')">${esc(memberName(t.memberId))}</span></td><td>${t.type==='recharge'?'<span class="tag g">充值</span>':'<span class="tag">消费</span>'}</td><td class="l">${t.type==='recharge'?(t.note?esc(t.note):'—'):esc(t.item)+(t.note?'<div class="sub">'+esc(t.note)+'</div>':'')}</td><td>${esc(t.staff||'')}</td><td class="r">${t.type==='recharge'?'':esc(t.origText||money(t.orig))}</td><td class="r"><b>${money(t.type==='recharge'?t.amount:t.paid)}</b></td><td><button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub" style="padding:30px">没有符合条件的记录</td></tr>'}
+  ${ts.slice(0,500).map(t=>`<tr class="${t.type==='recharge'?'rc':''}"><td>${shortDate(t.date)}<div class="sub">${(t.date||'').slice(0,4)}</div></td><td class="l"><span class="lnk" onclick="select('${t.memberId}')">${esc(memberName(t.memberId))}</span></td><td>${t.type==='recharge'?'<span class="tag g">充值</span>':'<span class="tag">消费</span>'}</td><td class="l">${t.type==='recharge'?(t.note?esc(t.note):'—'):esc(t.item)+(t.note?'<div class="sub">'+esc(t.note)+'</div>':'')}</td><td>${esc(t.staff||'')}</td><td class="r">${t.type==='recharge'?'':esc(t.origText||money(t.orig))}</td><td class="r"><b>${money(t.type==='recharge'?t.amount:t.paid)}</b></td><td style="white-space:nowrap">${t.type==='recharge'?'':`<button class="billbtn" onclick="openBill('${t.memberId}','${t.date}')">账单</button> `}<button class="x" onclick="askDelTxn('${t.id}')">删除</button></td></tr>`).join('')||'<tr><td colspan="8" class="sub" style="padding:30px">没有符合条件的记录</td></tr>'}
   </tbody></table></div>${ts.length>500?'<div class="sub" style="padding:10px 16px">仅显示最近 500 条，请缩小日期范围</div>':''}</div>`;
 }
 function adminSettings(){
@@ -518,6 +591,8 @@ function adminSettings(){
   <div class="box" style="margin-bottom:16px"><h4>提醒规则</h4>
     <div class="row2" style="margin-top:8px"><div class="f"><label>余额低于（元）提醒续卡</label><input class="inp" style="width:100%" id="setLow" inputmode="decimal" value="${esc(s.lowBalance)}"></div>
     <div class="f"><label>超过几天没来算沉睡</label><input class="inp" style="width:100%" id="setSleep" inputmode="numeric" value="${esc(s.sleepDays)}"></div></div></div>
+  <div class="box" style="margin-bottom:16px"><h4>作品标签</h4><div class="cap">每行一个，给作品照片打标签时可直接点选</div>
+    <textarea class="inp" id="setTags" style="min-height:110px;font-family:inherit;font-size:14px">${esc((s.tags&&s.tags.length?s.tags:DEFAULT_TAGS).join('\n'))}</textarea></div>
   <button class="btn pri" id="setSave" onclick="doSaveSettings()">保存设置</button>
   </div></div>
   <div class="box"><h4>数据备份</h4><div class="cap">复制全部数据（会员、流水、设置）保存到备忘录或微信收藏，以防万一</div>
@@ -527,7 +602,8 @@ function itemRow(it){return `<div class="set-row"><input class="inp iname" place
 async function doSaveSettings(){
   const items=[...document.querySelectorAll('#itemRows .set-row')].map(r=>({name:r.querySelector('.iname').value.trim(),price:r.querySelector('.iprice').value.trim()})).filter(i=>i.name);
   const staff=$('setStaff').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  const s={items,staff,lowBalance:+$('setLow').value||0,sleepDays:+$('setSleep').value||45};
+  const tags=$('setTags').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const s={...settings,items,staff,tags,lowBalance:+$('setLow').value||0,sleepDays:+$('setSleep').value||45};
   $('setSave').disabled=true;
   try{await saveSettings(s);settings=s;renderAdmin(true);toast('设置已保存')}catch(e){}
   if($('setSave'))$('setSave').disabled=false;
@@ -558,8 +634,8 @@ async function copyFlow(){
 }
 
 /* ---------- modals ---------- */
-function openModal(html){$('modal').innerHTML=html;$('mask').classList.add('on');const f=$('modal').querySelector('input');if(f)setTimeout(()=>f.focus(),50)}
-function closeModal(){$('mask').classList.remove('on')}
+function openModal(html){billCtx=null;$('modal').classList.remove('wide');$('modal').innerHTML=html;$('mask').classList.add('on');const f=$('modal').querySelector('input');if(f)setTimeout(()=>f.focus(),50)}
+function closeModal(){$('mask').classList.remove('on');$('modal').classList.remove('wide');billCtx=null}
 $('mask').addEventListener('mousedown',e=>{if(e.target.id==='mask')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function confirmBox(text,okText,fn){
@@ -649,6 +725,371 @@ async function copyCard(){
   try{await navigator.clipboard.writeText(lines.filter(Boolean).join('\n'));toast('已复制，可粘贴到微信发给顾客')}catch(e){toast('复制失败')}
 }
 
+/* =================================================================
+   作品照片 / 账单 / 拍照模板 / 作品集
+   ================================================================= */
+const DEFAULT_TAGS=['纯色','渐变','猫眼','法式','手绘','贴钻','晕染','磨砂','短甲','长甲','延长','裸色系','红色系','粉色系','秋冬','春夏','新娘','节日'];
+let works=[];
+const urlCache={};               // path -> {url, exp}
+let worksFilter={tags:[],q:'',hideInfo:false};
+
+function allTags(){
+  const s=new Set([...(settings.tags&&settings.tags.length?settings.tags:DEFAULT_TAGS)]);
+  works.forEach(w=>(w.tags||[]).forEach(t=>s.add(t)));
+  return [...s];
+}
+function worksOf(memberId,date){return works.filter(w=>w.memberId===memberId&&(!date||w.date===date)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
+
+/* ---------- storage helpers ---------- */
+async function saveWork(w){
+  if(mode==='sb'){await upsert('works',w.id,w)}
+  const i=works.findIndex(x=>x.id===w.id);i>=0?works[i]=w:works.push(w);
+  if(mode!=='sb')lsSaveWorks();
+}
+async function removeWork(w){
+  if(mode==='sb'){
+    try{await sb.storage.from('works').remove([w.path,w.thumb].filter(Boolean))}catch(e){}
+    await remove('works',w.id);
+  }
+  works=works.filter(x=>x.id!==w.id);
+  if(mode!=='sb')lsSaveWorks();
+}
+function lsSaveWorks(){try{localStorage.setItem(LS+'_works',JSON.stringify(works))}catch(e){toast('本机存储已满，照片未能保存')}}
+function lsLoadWorks(){try{works=JSON.parse(localStorage.getItem(LS+'_works')||'[]')}catch(e){works=[]}}
+
+async function uploadBlob(path,blob){
+  const {error}=await sb.storage.from('works').upload(path,blob,{contentType:'image/jpeg',upsert:true});
+  if(error)throw error;
+}
+async function signUrls(paths){
+  const now=Date.now();
+  const need=[...new Set(paths.filter(p=>p&&!(urlCache[p]&&urlCache[p].exp>now)))];
+  if(need.length&&mode==='sb'){
+    for(let i=0;i<need.length;i+=100){
+      const {data,error}=await sb.storage.from('works').createSignedUrls(need.slice(i,i+100),3600);
+      if(!error&&data)data.forEach(d=>{if(d.signedUrl)urlCache[d.path]={url:d.signedUrl,exp:now+50*60*1000}});
+    }
+  }
+}
+/* fill <img data-p="path"> with signed URLs */
+async function hydrateImgs(root){
+  const imgs=[...(root||document).querySelectorAll('img[data-p]')].filter(i=>!i.getAttribute('src'));
+  if(!imgs.length)return;
+  if(mode==='sb'){await signUrls(imgs.map(i=>i.dataset.p))}
+  imgs.forEach(i=>{
+    const p=i.dataset.p;
+    if(mode!=='sb'){const w=works.find(x=>x.path===p||x.thumb===p);if(w)i.src=(p===w.thumb?w.thumbData:w.data)||w.data;return}
+    if(urlCache[p])i.src=urlCache[p].url;
+  });
+}
+function imgTag(w,big,extra){
+  const p=big?w.path:(w.thumb||w.path);
+  return `<img data-p="${esc(p)}" alt="" ${extra||''}>`;
+}
+
+/* ---------- image processing: crop to 3:4 ---------- */
+const OUT_W=1200,OUT_H=1600,TH_W=360,TH_H=480;
+function drawCover(src,sw,sh,w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  const r=Math.max(w/sw,h/sh);const dw=sw*r,dh=sh*r;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(src,(w-dw)/2,(h-dh)/2,dw,dh);
+  return c;
+}
+const toBlob=(c,q)=>new Promise(res=>c.toBlob(res,'image/jpeg',q||0.85));
+function loadImageFile(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);const im=new Image();
+    im.onload=()=>{res(im)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('图片无法读取'))};im.src=url;
+  });
+}
+async function storeCanvas(full,ctx){
+  const thumb=drawCover(full,full.width,full.height,TH_W,TH_H);
+  const id=uid('w');const base=`${ctx.memberId}/${ctx.date}/${id}`;
+  const w={id,memberId:ctx.memberId,date:ctx.date,path:base+'.jpg',thumb:base+'_t.jpg',tags:[],note:'',
+    items:ctx.items||[],staff:ctx.staff||'',createdAt:Date.now()};
+  if(mode==='sb'){
+    await uploadBlob(w.path,await toBlob(full,0.85));
+    await uploadBlob(w.thumb,await toBlob(thumb,0.8));
+  }else{
+    w.data=full.toDataURL('image/jpeg',0.7);w.thumbData=thumb.toDataURL('image/jpeg',0.7);
+  }
+  await saveWork(w);
+  return w;
+}
+async function uploadFiles(files,ctx){
+  if(!files||!files.length)return;
+  let ok=0;toast('正在上传 '+files.length+' 张照片…');
+  for(const f of files){
+    try{const im=await loadImageFile(f);const c=drawCover(im,im.naturalWidth,im.naturalHeight,OUT_W,OUT_H);await storeCanvas(c,ctx);ok++}
+    catch(e){console.error(e);toast('有照片上传失败：'+(e.message||''))}
+  }
+  if(ok)toast('已上传 '+ok+' 张');
+  refreshAfterPhoto();
+}
+function refreshAfterPhoto(){
+  if(billCtx&&$('mask').classList.contains('on'))renderBill();
+  if(location.hash==='#works')renderWorks();else if(!curTab())renderMain();
+}
+
+/* ---------- hand template camera ---------- */
+let camStream=null,camCtx=null,camHand='right';
+function handSVG(mirror){
+  // 手背朝上、手指朝上；坐标系 300x400 对应 3:4 画面
+  const fingers=[
+    {x:95,y:98,w:34,h:150,r:-7},   // 食指
+    {x:133,y:70,w:37,h:172,r:-1},  // 中指
+    {x:175,y:86,w:35,h:160,r:5},   // 无名指
+    {x:213,y:130,w:30,h:124,r:11}  // 小指
+  ];
+  const thumb={x:84,y:205,w:37,h:118,r:-30};
+  const all=[...fingers,thumb];
+  const rr=f=>`<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="${f.w/2}" transform="rotate(${f.r} ${f.x+f.w/2} ${f.y+f.h})"/>`;
+  const nail=f=>`<ellipse cx="${f.x+f.w/2}" cy="${f.y+f.w*0.62}" rx="${f.w*0.33}" ry="${f.w*0.5}" transform="rotate(${f.r} ${f.x+f.w/2} ${f.y+f.h})"/>`;
+  const shapes=`<rect x="90" y="214" width="156" height="210" rx="54"/>${all.map(rr).join('')}`;
+  const T=mirror?'translate(300,0) scale(-1,1)':'';
+  return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+    <defs><mask id="handOut"><rect width="300" height="400" fill="white"/><g transform="${T}" fill="black">${shapes}</g></mask></defs>
+    <rect width="300" height="400" fill="rgba(0,0,0,.45)" mask="url(#handOut)"/>
+    <g mask="url(#handOut)"><g transform="${T}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="3.4" stroke-dasharray="6 5">${shapes}</g></g>
+    <g transform="${T}" fill="none" stroke="#ff8fa3" stroke-width="2.2">${all.map(nail).join('')}</g>
+    <line x1="150" y1="18" x2="150" y2="34" stroke="rgba(255,255,255,.6)"/><text x="150" y="14" fill="rgba(255,255,255,.8)" font-size="9" text-anchor="middle">${mirror?'左手':'右手'} · 指尖朝上</text>
+  </svg>`;
+}
+async function openCamera(ctx){
+  camCtx=ctx;
+  const el=document.createElement('div');el.id='cam';
+  el.innerHTML=`<div class="cam-top"><button class="cam-btn" onclick="closeCamera()">✕ 关闭</button>
+      <div class="seg cam-seg"><button id="hL" onclick="setHand('left')">左手</button><button id="hR" onclick="setHand('right')">右手</button></div>
+      <button class="cam-btn" onclick="$('camFile').click()">相册</button></div>
+    <div class="cam-stage"><video id="camVideo" playsinline muted autoplay></video><div id="camOverlay"></div>
+      <img id="camShot" style="display:none"><div class="cam-tip" id="camTip">把手放进轮廓里 · 指甲对准粉色框 · 光线均匀、手机与手平行</div></div>
+    <div class="cam-bottom" id="camCtl"><button class="shutter" onclick="snap()" aria-label="拍照"></button></div>
+    <input type="file" id="camFile" accept="image/*" multiple style="display:none">`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';
+  $('camFile').onchange=async e=>{const fs=[...e.target.files];closeCamera();await uploadFiles(fs,ctx)};
+  setHand(camHand);
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nocam');
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+    const v=$('camVideo');v.srcObject=camStream;await v.play().catch(()=>{});
+  }catch(e){
+    $('camTip').innerHTML='无法打开摄像头（需要允许相机权限，并用 https 网址打开）。<br>可以点右上角「相册」选择照片，或用下面按钮调用系统相机。';
+    $('camCtl').innerHTML=`<label class="btn pri" style="cursor:pointer">打开系统相机<input type="file" accept="image/*" capture="environment" style="display:none" onchange="(async f=>{closeCamera();await uploadFiles(f,camCtx)})([...this.files])"></label>`;
+  }
+}
+function setHand(h){camHand=h;$('camOverlay').innerHTML=handSVG(h==='left');$('hL').classList.toggle('on',h==='left');$('hR').classList.toggle('on',h==='right')}
+function closeCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const el=$('cam');if(el)el.remove();document.body.style.overflow=''}
+let camCanvas=null;
+function snap(){
+  const v=$('camVideo');if(!v.videoWidth){toast('相机还没准备好');return}
+  // 画面区域与预览一致：按预览框 3:4 居中裁剪
+  camCanvas=drawCover(v,v.videoWidth,v.videoHeight,OUT_W,OUT_H);
+  $('camShot').src=camCanvas.toDataURL('image/jpeg',0.8);$('camShot').style.display='block';$('camOverlay').style.display='none';
+  $('camCtl').innerHTML=`<button class="btn sec" onclick="retake()">重拍</button><button class="btn pri" id="useShot" onclick="useShot()">使用这张</button>`;
+}
+function retake(){camCanvas=null;$('camShot').style.display='none';$('camOverlay').style.display='';$('camCtl').innerHTML=`<button class="shutter" onclick="snap()" aria-label="拍照"></button>`}
+async function useShot(){
+  if(!camCanvas)return;const b=$('useShot');b.disabled=true;b.textContent='保存中…';
+  try{await storeCanvas(camCanvas,camCtx);toast('照片已保存');retake();refreshAfterPhoto()}
+  catch(e){console.error(e);toast('保存失败：'+(e.message||'请检查网络'));b.disabled=false;b.textContent='使用这张'}
+}
+
+/* ---------- bill ---------- */
+let billCtx=null;
+function billData(memberId,date){
+  const m=members.find(x=>x.id===memberId)||{};
+  const all=memberTxns(memberId);
+  const items=all.filter(t=>t.date===date&&t.type!=='recharge');
+  const recharges=all.filter(t=>t.date===date&&t.type==='recharge');
+  let run=+m.opening||0,after=run,before=null;
+  all.forEach(t=>{
+    if(t.date===date&&before===null)before=run;
+    run+=t.type==='recharge'?(+t.amount||0):-(+t.paid||0);
+    if(t.date<=date)after=run;
+  });
+  if(before===null)before=after;
+  const orig=items.reduce((a,t)=>a+(+t.orig||0),0),paid=items.reduce((a,t)=>a+(+t.paid||0),0);
+  const staff=[...new Set(items.map(t=>t.staff).filter(Boolean))].join('、');
+  const notes=[...new Set(items.map(t=>t.note).filter(Boolean))].join('；');
+  const no=date.replace(/-/g,'')+'-'+String(memberId).slice(-4).toUpperCase();
+  return {m,items,recharges,orig,paid,after,before,staff,notes,no};
+}
+const maskPhone=p=>p&&p.length>=7?p.slice(0,3)+'****'+p.slice(-4):(p||'');
+function billHTML(memberId,date,forPrint){
+  const b=billData(memberId,date);const ws=worksOf(memberId,date);
+  const disc=b.items.length?discLabel(b.m.discount):'';
+  return `<div class="bill" id="billDoc">
+    <div class="bill-h"><div class="bill-logo">IONE NAIL</div><div class="bill-sub">消费账单</div></div>
+    <div class="bill-meta">
+      <div><span>账单号</span>${b.no}</div><div><span>日期</span>${date}</div>
+      <div><span>会员</span>${esc(b.m.name||'')}</div><div><span>电话</span>${esc(maskPhone(b.m.phone))}</div>
+      ${b.staff?`<div><span>美甲师</span>${esc(b.staff)}</div>`:''}<div><span>会员折扣</span>${disc||'—'}</div>
+    </div>
+    <table class="bill-t"><thead><tr><th class="l">项目</th><th class="r">原价</th><th class="r">实收</th></tr></thead><tbody>
+      ${b.items.map(t=>`<tr><td class="l">${esc(t.item)}${t.origText?`<div class="sub">${esc(t.origText)}</div>`:''}</td><td class="r">${money(t.orig)}</td><td class="r">${money(t.paid)}</td></tr>`).join('')||'<tr><td colspan="3" class="sub" style="text-align:center">当天没有消费记录</td></tr>'}
+      ${b.recharges.map(t=>`<tr class="rc"><td class="l">会员卡充值${t.note?`<div class="sub">${esc(t.note)}</div>`:''}</td><td class="r"></td><td class="r">+${money(t.amount)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="bill-sum">
+      <div><span>原价合计</span>¥${money(b.orig)}</div>
+      <div><span>会员优惠</span>-¥${money(b.orig-b.paid)}</div>
+      <div class="big"><span>本次实付（会员卡扣款）</span>¥${money(b.paid)}</div>
+      <div><span>卡内余额</span>¥${money(b.after)}</div>
+    </div>
+    ${b.notes?`<div class="bill-note">备注：${esc(b.notes)}</div>`:''}
+    ${ws.length?`<div class="bill-photos">${ws.map(w=>`<div class="bp">${imgTag(w,!!forPrint,'crossorigin="anonymous"')}${forPrint?'':`<button class="bp-x" onclick="openWork('${w.id}')">标签</button>`}</div>`).join('')}</div>`:''}
+    <div class="bill-foot">感谢光临 · 期待您的下次到来</div>
+  </div>`;
+}
+function openBill(memberId,date){
+  billCtx={memberId,date};
+  $('modal').classList.add('wide');$('mask').classList.add('on');
+  renderBill();
+}
+function renderBill(){
+  if(!billCtx)return;const {memberId,date}=billCtx;const b=billData(memberId,date);
+  $('modal').innerHTML=`<div class="bill-tools">
+      <button class="btn pri" onclick="openCamera(billPhotoCtx())">📷 拍照（手部模板）</button>
+      <label class="btn sec" style="cursor:pointer">上传照片<input type="file" accept="image/*" multiple style="display:none" onchange="uploadFiles([...this.files],billPhotoCtx())"></label>
+      <span style="flex:1"></span>
+      <button class="btn sec" onclick="printBill()">🖨 打印</button>
+      <button class="btn sec" id="pdfBtn" onclick="pdfBill()">⬇ 下载 PDF</button>
+      <button class="btn sec" onclick="closeBill()">关闭</button></div>
+    ${billHTML(memberId,date)}`;
+  hydrateImgs($('modal'));
+}
+function billPhotoCtx(){const b=billData(billCtx.memberId,billCtx.date);return {memberId:billCtx.memberId,date:billCtx.date,items:b.items.map(t=>t.item),staff:b.staff}}
+function closeBill(){billCtx=null;closeModal()}
+function printBill(){
+  const {memberId,date}=billCtx;
+  let pa=$('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  pa.innerHTML=billHTML(memberId,date,true);
+  hydrateImgs(pa).then(()=>{
+    const imgs=[...pa.querySelectorAll('img')];
+    Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500)});
+  });
+}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('组件加载失败'));document.head.appendChild(s)})}
+async function pdfBill(){
+  const {memberId,date}=billCtx;const btn=$('pdfBtn');btn.disabled=true;btn.textContent='生成中…';
+  try{
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-10000px;top:0;width:560px;background:#fff';
+    holder.innerHTML=billHTML(memberId,date,true);document.body.appendChild(holder);
+    await hydrateImgs(holder);
+    await Promise.all([...holder.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+    const b=billData(memberId,date);
+    await html2pdf().set({margin:[8,8,8,8],filename:`IONE账单_${b.m.name||''}_${date}.pdf`,image:{type:'jpeg',quality:0.92},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a5',orientation:'portrait'},pagebreak:{mode:['css','legacy']}})
+      .from(holder.firstElementChild).save();
+    holder.remove();toast('PDF 已生成');
+  }catch(e){console.error(e);toast('PDF 生成失败，可改用「打印」→ 存储为 PDF')}
+  btn.disabled=false;btn.textContent='⬇ 下载 PDF';
+}
+
+/* ---------- work detail / tags ---------- */
+function openWork(id,present){
+  const w=works.find(x=>x.id===id);if(!w)return;
+  const m=members.find(x=>x.id===w.memberId)||{};
+  const prevBill=billCtx;
+  $('modal').classList.add('wide');$('mask').classList.add('on');
+  const tags=allTags();
+  $('modal').innerHTML=`<div class="wk">
+    <div class="wk-img">${imgTag(w,true)}</div>
+    <div class="wk-side">
+      ${worksFilter.hideInfo?'':`<div class="sub">${w.date} · <span class="lnk" onclick="closeBill();select('${w.memberId}')">${esc(m.name||'')}</span>${w.staff?' · '+esc(w.staff):''}</div>`}
+      <div style="margin:6px 0 12px;font-weight:500">${esc((w.items||[]).join('、')||'作品')}</div>
+      <div class="f"><label>标签（点选，可多选）</label><div class="chips" id="wkTags">${tags.map(t=>`<button class="chip ${(w.tags||[]).includes(t)?'on':''}" data-t="${esc(t)}" onclick="this.classList.toggle('on')">${esc(t)}</button>`).join('')}</div>
+        <div style="display:flex;gap:6px;margin-top:8px"><input class="inp" id="wkNew" placeholder="新标签，回车添加" onkeydown="if(event.key==='Enter'){addTagChip()}"><button class="btn sec sm" onclick="addTagChip()">添加</button></div></div>
+      <div class="f"><label>说明</label><input id="wkNote" value="${esc(w.note||'')}" placeholder="如：秋冬酒红猫眼 + 金箔"></div>
+      <div class="mf"><button class="btn dng" style="margin-right:auto" onclick="delWorkAsk('${w.id}')">删除照片</button>
+        <button class="btn sec" onclick="${prevBill?'renderBill()':'closeBill()'}">${prevBill?'返回账单':'关闭'}</button>
+        <button class="btn pri" id="wkSave" onclick="saveWorkTags('${w.id}')">保存</button></div>
+    </div></div>`;
+  hydrateImgs($('modal'));
+}
+function addTagChip(){const v=$('wkNew').value.trim();if(!v)return;
+  if(![...document.querySelectorAll('#wkTags .chip')].some(c=>c.dataset.t===v))$('wkTags').insertAdjacentHTML('beforeend',`<button class="chip on" data-t="${esc(v)}" onclick="this.classList.toggle('on')">${esc(v)}</button>`);
+  $('wkNew').value=''}
+async function saveWorkTags(id){
+  const w=works.find(x=>x.id===id);if(!w)return;
+  const tags=[...document.querySelectorAll('#wkTags .chip.on')].map(c=>c.dataset.t);
+  $('wkSave').disabled=true;
+  try{await saveWork({...w,tags,note:$('wkNote').value.trim()});toast('已保存');
+    if(billCtx)renderBill();else{closeModal()}refreshAfterPhoto()}
+  catch(e){$('wkSave').disabled=false}
+}
+function delWorkAsk(id){
+  const w=works.find(x=>x.id===id);
+  $('modal').innerHTML=`<h3>删除这张作品照片？删除后无法恢复。</h3><div class="mf"><button class="btn sec" onclick="openWork('${id}')">取消</button><button class="btn pri" style="background:var(--red)" id="okDel">删除</button></div>`;
+  $('okDel').onclick=async()=>{$('okDel').disabled=true;try{await removeWork(w);toast('已删除');if(billCtx)renderBill();else closeModal();refreshAfterPhoto()}catch(e){$('okDel').disabled=false}};
+}
+
+/* ---------- works gallery ---------- */
+function filteredWorks(){
+  const q=worksFilter.q.trim().toLowerCase();
+  return works.filter(w=>(!worksFilter.tags.length||worksFilter.tags.every(t=>(w.tags||[]).includes(t)))
+    &&(!q||[(w.items||[]).join(' '),w.note||'',(w.tags||[]).join(' '),worksFilter.hideInfo?'':memberName(w.memberId),w.staff||''].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+}
+function renderWorks(){
+  const el=$('worksBody');if(!el)return;
+  if(mode==='loading'){el.innerHTML='<div class="empty">加载中…</div>';return}
+  const counts={};works.forEach(w=>(w.tags||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
+  const list=filteredWorks();
+  el.innerHTML=`<div class="filters">
+      <input class="inp" id="wq" style="max-width:240px" placeholder="搜索项目 / 标签 / 说明" value="${esc(worksFilter.q)}" oninput="worksFilter.q=this.value;clearTimeout(window._wq);window._wq=setTimeout(()=>{renderWorks();const e=$('wq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)">
+      <label class="sub" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${worksFilter.hideInfo?'checked':''} onchange="worksFilter.hideInfo=this.checked;renderWorks()"> 隐藏顾客信息</label>
+      <span style="flex:1"></span>
+      <button class="btn pri" ${list.length?'':'disabled'} onclick="startShow()">▶ 展示模式</button>
+    </div>
+    <div class="chips" style="margin-bottom:14px">${allTags().map(t=>`<button class="chip ${worksFilter.tags.includes(t)?'on':''}" onclick="toggleWTag('${esc(t)}')">${esc(t)}${counts[t]?` <span style="opacity:.6">${counts[t]}</span>`:''}</button>`).join('')}
+      ${worksFilter.tags.length?`<button class="chip" onclick="worksFilter.tags=[];renderWorks()">清除筛选 ✕</button>`:''}</div>
+    <div class="sub" style="margin-bottom:10px">${list.length} 件作品${worksFilter.tags.length?' · 同时包含：'+worksFilter.tags.map(esc).join('、'):''}</div>
+    ${list.length?`<div class="wgrid">${list.map(w=>`<div class="wcard" onclick="openWork('${w.id}')">${imgTag(w,false,'loading="lazy"')}
+      <div class="wcap"><div class="wt">${(w.tags||[]).slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join('')||'<span class="sub">未打标签</span>'}</div>
+      <div class="sub">${w.date}${worksFilter.hideInfo?'':' · '+esc(memberName(w.memberId))}</div></div></div>`).join('')}</div>`
+      :`<div class="empty">${works.length?'没有符合条件的作品':'还没有作品照片<br>在会员账单里点「拍照」或「上传照片」，照片会自动出现在这里'}</div>`}`;
+  hydrateImgs(el);
+}
+function toggleWTag(t){const i=worksFilter.tags.indexOf(t);i>=0?worksFilter.tags.splice(i,1):worksFilter.tags.push(t);renderWorks()}
+
+/* ---------- presentation mode ---------- */
+let showList=[],showIdx=0;
+function startShow(start){
+  showList=filteredWorks();if(!showList.length)return;showIdx=start||0;
+  const el=document.createElement('div');el.id='show';
+  el.innerHTML=`<button class="show-x" onclick="endShow()">✕</button><button class="show-nav l" onclick="showGo(-1)">‹</button><button class="show-nav r" onclick="showGo(1)">›</button>
+    <div class="show-stage" id="showStage"></div><div class="show-cap" id="showCap"></div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';
+  let sx=null;el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)showGo(dx<0?1:-1);sx=null});
+  try{el.requestFullscreen&&el.requestFullscreen().catch(()=>{})}catch(e){}
+  showRender();
+}
+function showRender(){
+  const w=showList[showIdx];
+  $('showStage').innerHTML=imgTag(w,true);
+  $('showCap').innerHTML=`${(w.tags||[]).map(t=>`<span class="show-tag">${esc(t)}</span>`).join('')}${w.note?`<div style="margin-top:6px">${esc(w.note)}</div>`:''}<div style="opacity:.6;margin-top:6px;font-size:12px">${showIdx+1} / ${showList.length}</div>`;
+  hydrateImgs($('show'));
+  // 预加载下一张
+  const n=showList[(showIdx+1)%showList.length];if(n&&mode==='sb')signUrls([n.path]);
+}
+function showGo(d){showIdx=(showIdx+d+showList.length)%showList.length;showRender()}
+function endShow(){const el=$('show');if(el)el.remove();document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+document.addEventListener('keydown',e=>{if(!$('show'))return;if(e.key==='ArrowRight')showGo(1);if(e.key==='ArrowLeft')showGo(-1);if(e.key==='Escape')endShow()});
+
+/* ---------- member photo history (in member detail) ---------- */
+function memberPhotosHTML(m){
+  const ws=works.filter(w=>w.memberId===m.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+  if(!ws.length)return `<div class="mph"><div class="mph-h"><b>历史作品照片</b><span class="sub">在消费记录右侧点「账单」，可以拍照或上传</span></div></div>`;
+  const byDate={};ws.forEach(w=>{(byDate[w.date]=byDate[w.date]||[]).push(w)});
+  return `<div class="mph"><div class="mph-h"><b>历史作品照片</b><span class="sub">${ws.length} 张</span></div>
+    ${Object.keys(byDate).map(d=>`<div class="mph-d"><div class="sub" style="margin:8px 0 6px"><span class="lnk" onclick="openBill('${m.id}','${d}')">${d} 账单 ›</span></div>
+      <div class="mph-row">${byDate[d].map(w=>`<div class="mph-i" onclick="openWork('${w.id}')">${imgTag(w,false,'loading="lazy"')}</div>`).join('')}</div></div>`).join('')}</div>`;
+}
+
 /* ---------- init ---------- */
 function showLogin(msg){
   $('login').style.display='flex';$('loginErr').textContent=msg||'';
@@ -675,7 +1116,7 @@ async function start(){
   route();
   const cfg=window.APP_CONFIG||{};
   if(!window.supabase||!cfg.SUPABASE_URL||cfg.SUPABASE_URL.includes('YOUR')){
-    mode='local';lsLoad();banner('还没有连接云数据库（config.js 未填写），当前数据只保存在本机浏览器。');renderAll();return;
+    mode='local';lsLoad();lsLoadWorks();banner('还没有连接云数据库（config.js 未填写），当前数据只保存在本机浏览器。');renderAll();return;
   }
   sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
   $('logoutBtn').style.display='';
