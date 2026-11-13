@@ -255,7 +255,7 @@ textarea.inp{width:100%;min-height:120px;font-family:ui-monospace,monospace;font
 <body>
 <div class="top">
   <div class="brand">IONE NAIL</div>
-  <nav class="nav"><a href="#admin" id="navA">店铺情况</a><a href="#" id="navM">会员</a><a href="#works" id="navW">作品集</a></nav>
+  <nav class="nav"><a href="#admin" id="navA">店铺</a><a href="#" id="navM">会员</a><a href="#works" id="navW">作品集</a></nav>
   <button class="btn pri" onclick="openMember()">+ 新增会员</button>
   <span id="whoami"></span><button class="btn sec" id="logoutBtn" style="display:none" onclick="logout()">退出</button>
 </div>
@@ -1212,7 +1212,7 @@ function levelBadge(l,small){if(!l)return'';return `<span class="lvl${small?' sm
 /* ---------- staff & permissions ---------- */
 const PERMS=[
   ['consume','登记消费'],['recharge','会员充值'],['member','新增 / 编辑会员'],['delete','删除记录和会员'],
-  ['phone','查看完整手机号'],['works','拍照、上传和管理作品'],['report','查看店铺情况和经营数据'],['settings','修改店铺设置（价目、级别、品牌）']
+  ['phone','查看完整手机号'],['works','拍照、上传和管理作品'],['report','查看店铺和经营数据'],['settings','修改店铺设置（价目、级别、品牌）']
 ];
 const ROLES={
   admin:{name:'管理员',perms:PERMS.map(p=>p[0])},
@@ -1375,7 +1375,7 @@ function readQrs(){
 }
 /* 给顾客扫码的全屏页 */
 function showPayQr(m,amt,qrId,onPaid){
-  const qs=payQrs();if(!qs.length){toast('还没有上传收款码，请到 店铺情况 → 店铺设置 上传');return}
+  const qs=payQrs();if(!qs.length){toast('还没有上传收款码，请到 店铺 → 店铺设置 上传');return}
   let cur=qs.find(q=>q.id===qrId)||qs[0];
   const el=document.createElement('div');el.id='payShow';
   const draw=()=>{
@@ -1436,10 +1436,11 @@ async function start(){
   me=users.find(u=>u.id===email&&u.active!==false)||null;
   if(!me){
     const d=document.createElement('div');d.className='denied';
-    d.innerHTML=`<div class="modal" style="max-width:380px"><h3>账号还没有被授权</h3><p class="sub" style="margin-bottom:14px">${esc(email)} 已登录，但店铺管理员还没有给这个账号开通权限（或账号已停用）。请联系管理员在「店铺情况 → 员工权限」中添加你。</p><button class="btn pri" onclick="logout()">退出登录</button></div>`;
+    d.innerHTML=`<div class="modal" style="max-width:380px"><h3>账号还没有被授权</h3><p class="sub" style="margin-bottom:14px">${esc(email)} 已登录，但店铺管理员还没有给这个账号开通权限（或账号已停用）。请联系管理员在「店铺 → 员工权限」中添加你。</p><button class="btn pri" onclick="logout()">退出登录</button></div>`;
     document.body.appendChild(d);return;
   }
-  mode='sb';banner('');renderAll();
+  mode='sb';banner('');
+  if(!location.hash&&(can('report')||isAdmin()))location.hash='#admin';else renderAll();
   sb.channel('docs-sync').on('postgres_changes',{event:'*',schema:'public',table:'docs'},scheduleReload).subscribe();
   setInterval(scheduleReload,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleReload()});
