@@ -1100,16 +1100,25 @@ function loadScript(src){return new Promise((res,rej)=>{if(document.querySelecto
 /* 账单图片：手机/微信里长按即可保存到相册或转发给顾客（微信内无法直接下载文件） */
 async function billCanvas(memberId,date,scale){
   await loadScript('/lib/html2pdf.js').catch(()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'));
-  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-10000px;top:0;width:560px;background:#fff';
-  holder.innerHTML=billHTML(memberId,date,true);document.body.appendChild(holder);
+  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-10000px;top:0;width:584px;background:#fff';
+  holder.innerHTML='<div style="padding:12px;background:#fff">'+billHTML(memberId,date,true)+'</div>';document.body.appendChild(holder);
   const sx=window.scrollX,sy=window.scrollY;
   try{
     await hydrateImgs(holder);
     await Promise.all([...holder.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
     window.scrollTo(0,0);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const w=html2pdf().set({html2canvas:{scale:scale||2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:800}}).from(holder.firstElementChild).toCanvas();
-    await w;return await w.get('canvas');
+    await w;return trimCanvas(await w.get('canvas'),24);
   }finally{holder.remove();window.scrollTo(sx,sy)}
+}
+/* 去掉四周多余的白边，只保留账单本身 */
+function trimCanvas(cv,pad){
+  const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data;
+  let t=H,b=-1,l=W,r=-1;
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(d[i]<245||d[i+1]<245||d[i+2]<245){if(y<t)t=y;if(y>b)b=y;if(x<l)l=x;if(x>r)r=x}}
+  if(b<0)return cv;
+  l=Math.max(0,l-pad);t=Math.max(0,t-pad);r=Math.min(W,r+pad);b=Math.min(H,b+pad);
+  const o=document.createElement('canvas');o.width=r-l;o.height=b-t;const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(cv,l,t,o.width,o.height,0,0,o.width,o.height);return o;
 }
 async function imgBill(){
   const {memberId,date}=billCtx;const btn=$('imgBtn');btn.disabled=true;btn.textContent='生成中…';
