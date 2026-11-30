@@ -1,18 +1,65 @@
 <div align="center">
 
-# 💅 IONE NAIL 会员管理系统
-
-**给美甲 / 美睫小店用的会员储值卡管理系统 · 一个网页文件 + 免费云数据库，手机电脑都能用**
+# 💅 IONE NAIL — Salon Membership System
+### 美甲店会员管理系统
 
 **A member stored-value card system for small nail & lash salons — one HTML file + a free cloud database, works on phone and desktop.**
 
-[中文](#中文) · [English](#english) · 在线使用 Live：**[ionenail.xyz](https://ionenail.xyz)**
+**给美甲 / 美睫小店用的会员储值卡管理系统 · 一个网页文件 + 免费云数据库，手机电脑都能用**
 
-![店铺经营概览](screenshots/zh-d-overview.jpg)
+[English](#english) · [中文](#中文) · Live 在线使用：**[ionenail.xyz](https://ionenail.xyz)**
+
+![Shop overview](screenshots/en-d-overview.jpg)
 
 </div>
 
-> 截图中的会员、电话、作品均为虚构演示数据。Screenshots use fictional demo data.
+> Screenshots use fictional demo data. 截图中的会员、电话、作品均为虚构演示数据。
+
+---
+
+## English
+
+### What it is
+
+IONE NAIL started as a paper member card at a small nail salon. It moves top-ups, per-visit card deductions, member discounts, balances, receipts and a works gallery online. The owner and nail artists log in from any phone or computer, and every device stays in sync in real time.
+
+- 🌐 **Live**: <https://ionenail.xyz>
+  - That's the salon's own production instance and needs a shop login. Follow **Self-hosting** below to run your own copy in a few minutes.
+- 🆓 **Free to run**: the front end is a single `index.html`; data lives in Supabase's free tier; host on Vercel or Tencent EdgeOne Pages for free.
+- 🔀 **Chinese / English toggle**: the `EN / 中文` button in the header; the first visit follows the browser language.
+
+### Features
+
+- **Shop dashboard** — top-ups received, card spend, discounts given, visits, total stored balance, daily chart, top items, artist performance, top spenders, member analysis, full transaction log.
+- **Members** — a digital version of the paper card, membership levels & discounts, top-ups (with top-up discounts and notes for bonus services), card deductions, notes.
+- **Spend entry** — base item price + style-tag add-ons (e.g. "Cat-eye +50") with the member discount applied automatically; records the nail artist.
+- **Receipts** — print, save as image, or export to PDF; attach photos of the finished nails.
+- **Gallery** — filter works by tag, show list prices, a full-screen showcase mode for customers, option to hide customer info.
+- **Payment QR** — upload your WeChat/Alipay QR and pop it up during a top-up.
+- **Staff & permissions** — admins create staff logins in the app and grant per-feature permissions, enforced by Postgres row-level security.
+- **Responsive** — desktop, iPhone, Android and WeChat's in-app browser.
+
+### Screenshots
+
+| Member card | Receipt (print / image / PDF) |
+|---|---|
+| ![Members](screenshots/en-d-members.jpg) | ![Receipt](screenshots/en-d-bill.jpg) |
+| **Gallery** | |
+| ![Gallery](screenshots/en-d-works.jpg) | |
+
+Mobile:
+
+<img src="screenshots/en-m-members.jpg" width="240">
+
+### Self-hosting
+
+1. **Get the code** — *Code → Download ZIP* or `git clone`.
+2. **Create a Supabase project** (free) and run in the SQL Editor, in order:
+   `sql/01_schema.sql`, `sql/02_rls.sql` (**replace `owner@example.com` with the owner's login email first**), `sql/03_staff.sql`, and optionally `sql/04_demo_data.sql` (fictional sample members and transactions to try things out).
+   Then add the owner under *Authentication → Users → Add user* (Auto Confirm). (The private `works` storage bucket for photos is created by `01_schema.sql`.)
+3. **Configure** — replace the Supabase URL (`DIRECT`) and publishable (anon) key in `config.js` with your own project's (and into `UPSTREAM` in `edge-functions/sb/[[default]].js` if you use EdgeOne). Never put the `service_role` key in the code.
+4. **Deploy** — import the repo into Vercel (framework: Other), or into Tencent EdgeOne Pages for mainland-China access (the `edge-functions/` proxy Supabase and the JS libraries through your own domain). Or just run `python3 -m http.server` locally.
+5. **Log in** as the owner and set up your logo, levels, price list and tag prices under *Shop → Shop settings*.
 
 ---
 
@@ -43,6 +90,8 @@ IONE NAIL 从一张纸质「会员登记表」演变而来：把会员充值、�
 
 ### 截图
 
+![店铺经营概览](screenshots/zh-d-overview.jpg)
+
 | 会员登记表 | 消费记账（基础价 + 标签加价） |
 |---|---|
 | ![会员](screenshots/zh-d-members.jpg) | ![消费](screenshots/zh-d-consume.jpg) |
@@ -56,8 +105,6 @@ IONE NAIL 从一张纸质「会员登记表」演变而来：把会员充值、�
 <p>
 <img src="screenshots/zh-m-overview.jpg" width="240"> <img src="screenshots/zh-m-members.jpg" width="240"> <img src="screenshots/zh-m-bill.jpg" width="240">
 </p>
-
-英文界面截图见下方 [English](#english) 部分。
 
 ### 自己部署（约 10 分钟）
 
@@ -109,52 +156,6 @@ sql/                  数据库建表、权限、员工账号函数、演示数�
 edge-functions/       EdgeOne Pages 边缘函数（内地访问中转）
 screenshots/          README 截图
 ```
-
----
-
-## English
-
-### What it is
-
-IONE NAIL started as a paper member card at a small nail salon. It moves top-ups, per-visit card deductions, member discounts, balances, receipts and a works gallery online. The owner and nail artists log in from any phone or computer, and every device stays in sync in real time.
-
-- 🌐 **Live**: <https://ionenail.xyz>
-  - That's the salon's own production instance and needs a shop login. Follow **Self-hosting** below to run your own copy in a few minutes.
-- 🆓 **Free to run**: the front end is a single `index.html`; data lives in Supabase's free tier; host on Vercel or Tencent EdgeOne Pages for free.
-- 🔀 **Chinese / English toggle**: the `EN / 中文` button in the header; the first visit follows the browser language.
-
-### Features
-
-- **Shop dashboard** — top-ups received, card spend, discounts given, visits, total stored balance, daily chart, top items, artist performance, top spenders, member analysis, full transaction log.
-- **Members** — a digital version of the paper card, membership levels & discounts, top-ups (with top-up discounts and notes for bonus services), card deductions, notes.
-- **Spend entry** — base item price + style-tag add-ons (e.g. "Cat-eye +50") with the member discount applied automatically; records the nail artist.
-- **Receipts** — print, save as image, or export to PDF; attach photos of the finished nails.
-- **Gallery** — filter works by tag, show list prices, a full-screen showcase mode for customers, option to hide customer info.
-- **Payment QR** — upload your WeChat/Alipay QR and pop it up during a top-up.
-- **Staff & permissions** — admins create staff logins in the app and grant per-feature permissions, enforced by Postgres row-level security.
-- **Responsive** — desktop, iPhone, Android and WeChat's in-app browser.
-
-### Screenshots
-
-| Member card | Receipt (print / image / PDF) |
-|---|---|
-| ![Members](screenshots/en-d-members.jpg) | ![Receipt](screenshots/en-d-bill.jpg) |
-| **Shop overview** | **Gallery** |
-| ![Overview](screenshots/en-d-overview.jpg) | ![Gallery](screenshots/en-d-works.jpg) |
-
-Mobile:
-
-<img src="screenshots/en-m-members.jpg" width="240">
-
-### Self-hosting
-
-1. **Get the code** — *Code → Download ZIP* or `git clone`.
-2. **Create a Supabase project** (free) and run in the SQL Editor, in order:
-   `sql/01_schema.sql`, `sql/02_rls.sql` (**replace `owner@example.com` with the owner's login email first**), `sql/03_staff.sql`, and optionally `sql/04_demo_data.sql` (fictional sample members and transactions to try things out).
-   Then add the owner under *Authentication → Users → Add user* (Auto Confirm). (The private `works` storage bucket for photos is created by `01_schema.sql`.)
-3. **Configure** — replace the Supabase URL (`DIRECT`) and publishable (anon) key in `config.js` with your own project's (and into `UPSTREAM` in `edge-functions/sb/[[default]].js` if you use EdgeOne). Never put the `service_role` key in the code.
-4. **Deploy** — import the repo into Vercel (framework: Other), or into Tencent EdgeOne Pages for mainland-China access (the `edge-functions/` proxy Supabase and the JS libraries through your own domain). Or just run `python3 -m http.server` locally.
-5. **Log in** as the owner and set up your logo, levels, price list and tag prices under *Shop → Shop settings*.
 
 ---
 
