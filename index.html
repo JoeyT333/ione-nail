@@ -305,6 +305,7 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
 .chip .tp{color:var(--accent-d);font-weight:700;font-size:12px}.chip.on .tp{color:inherit}
 .stags{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}.stag-l{font-size:11px;line-height:1.6;padding:0 6px;border-radius:6px;background:var(--accent-l);color:var(--accent-d);white-space:nowrap}
 .stags.bt{margin-left:8px}.stags.bt .stag-l{font-size:12px}
+.lang-btn{min-width:46px;font-weight:600;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -312,7 +313,7 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
   <div class="brand">IONE NAIL</div>
   <nav class="nav"><a href="#admin" id="navA">店铺</a><a href="#" id="navM">会员</a><a href="#works" id="navW">作品集</a></nav>
   <button class="btn pri" onclick="openMember()">+ 新增会员</button>
-  <span id="whoami"></span><button class="btn sec" id="logoutBtn" style="display:none" onclick="logout()">退出</button>
+  <span id="whoami"></span><span class="lang-slot"></span><button class="btn sec" id="logoutBtn" style="display:none" onclick="logout()">退出</button>
 </div>
 <div class="banner" id="banner"></div>
 
@@ -354,6 +355,7 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
     <div class="f" id="lgPwd2Box" style="display:none"><label>再输入一次密码</label><input id="lgPwd2" type="password" autocomplete="new-password"></div>
     <div id="loginErr" style="color:var(--red);font-size:13px;min-height:18px;margin-bottom:6px"></div>
     <button class="btn pri" id="lgBtn" style="width:100%;padding:11px">登录</button>
+    <div style="text-align:center;margin-top:10px"><span class="lang-slot"></span></div>
     <div style="text-align:center;margin-top:12px;font-size:13px" class="sub">账号由店铺管理员创建 · 忘记密码请联系管理员重置<a href="#" id="lgToggle" style="display:none" onclick="toggleSignup(event)"></a></div>
   </form>
 </div>
@@ -362,6 +364,138 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
 <div class="toast" id="toast"></div>
 
 <script>
+/* ---------- 中英文切换 / Language switch ----------
+   页面仍按中文渲染，切到 English 时在显示层把界面文字替换成英文。
+   顾客姓名、备注等店里自己录入的内容保持原样。 */
+let LANG=(()=>{try{return localStorage.getItem('ione_lang')||''}catch(e){return ''}})()||(/^zh/i.test(navigator.language||'zh')?'zh':'en');
+const I18N={
+/* 导航 / 顶部 */
+'店铺':'Shop','会员':'Members','作品集':'Gallery','新增会员':'New member','退出':'Log out','退出登录':'Log out','管理员':'Admin','店长':'Manager','前台':'Reception','美甲师':'Nail artist','自定义':'Custom',
+'会员管理系统':'Membership System','会员管理系统 · 店铺登录':'Membership System · Shop login','IONE NAIL 会员管理系统':'IONE NAIL Membership System',
+'经营概览':'Overview','会员分析':'Member analysis','全部流水':'All transactions','店铺设置':'Shop settings','员工权限':'Staff & permissions',
+/* 登录 */
+'邮箱':'Email','密码':'Password','登录':'Log in','登录中…':'Logging in…','登录失败：邮箱或密码不对':'Login failed: wrong email or password','登录已过期，请重新登录':'Session expired, please log in again',
+'账号由店铺管理员创建 · 忘记密码请联系管理员重置':'Accounts are created by the shop admin · ask the admin to reset a forgotten password',
+'账号还没有被授权':'This account is not authorized yet','已登录，但店铺管理员还没有给这个账号开通权限（或账号已停用）。请联系管理员在「店铺':'You are logged in, but the shop admin has not granted this account access (or it is disabled). Ask the admin to add you in “Shop',
+'员工权限」中添加你。':'Staff & permissions”.','首次使用？设置密码':'First time? Set a password','首次使用 · 用管理员添加的邮箱设置密码':'First time · set a password for the email the admin added',
+'再输入一次密码':'Enter the password again','两次输入的密码不一致':'The passwords do not match','设置密码并登录':'Set password & log in','已有密码？直接登录':'Have a password? Log in',
+'设置中…':'Saving…','已提交，请查收邮件确认后再登录':'Submitted. Please confirm via email, then log in','这个邮箱已经设置过密码，请直接登录':'This email already has a password, please log in','加载中…':'Loading…',
+'还没有连接云数据库（config.js 未填写），当前数据只保存在本机浏览器。':'No cloud database connected (config.js is empty); data is only saved in this browser.',
+'数据加载失败，请检查网络后刷新页面。':'Failed to load data. Check your network and refresh.','组件加载失败':'Failed to load a component','请检查网络':'Please check your network',
+/* 会员列表 / 详情 */
+'会员数':'Members','会员卡总余额':'Total card balance','今日消费（折后）':'Today’s spend (discounted)','本月消费（折后）':'This month (discounted)',
+'搜索姓名 / 电话':'Search name / phone','没有匹配的会员':'No matching members','还没有会员':'No members yet','点右上角「新增会员」开始':'Tap “New member” at the top right to start','暂无会员':'No members',
+'从左侧选择会员，或点击右上角「新增会员」':'Pick a member on the left, or tap “New member”','会员登记表':'Member card','姓名':'Name','电话':'Phone','会员级别':'Level','会员折扣':'Discount','备注':'Notes','备注（赠送项目等）':'Notes (bonus items, etc.)',
+'当前余额':'Balance','消费':'Spend','充值':'Top up','编辑':'Edit','复制记录':'Copy record','日期':'Date','消费项目':'Item','项目原价':'List price','折后价格':'Discounted','余额':'Balance','期初余额':'Opening balance',
+'账单':'Bill','删除':'Delete','历史作品照片':'Past nail photos','在消费记录右侧点「账单」，可以拍照或上传':'Tap “Bill” on a spend row to take or upload photos','还没有记录':'No records yet','查看完整手机号':'Show full phone number',
+'上次到店':'Last visit','累计充值':'Total top-ups','当前级别':'Current level','未消费过':'No visits yet','暂无':'None','无':'None','升级':'Upgrade','距':'To','再充':'Top up','可升级为':'more to reach',
+/* 新增 / 编辑会员 */
+'新增 / 编辑会员':'New / edit member','编辑会员':'Edit member','首次充值金额':'First top-up','期初余额（建卡时已有）':'Opening balance (existing)','原有余额（转入）':'Existing balance (transfer)',
+'自动（按累计充值）':'Automatic (by total top-ups)','跟随级别':'Follow level','自定义折扣':'Custom discount','如：剩一次手部/脚部护理':'e.g. one free hand/foot care left','请填写姓名':'Please enter a name','删除会员':'Delete member','删除会员「':'Delete member “','及其全部记录？此操作不可恢复。':'” and all records? This cannot be undone.','删除记录和会员':'Delete records & member',
+/* 消费 */
+'消费 ·':'Spend ·','款式（可多选，带加价的会自动加到原价）':'Styles (multi-select; add-ons are added to the price)','基础价 + 款式加价，也可手动改':'Base price + style add-ons; you can edit it','可写 288+10+15':'e.g. 288+10+15',
+'折后价格（自动计算，可改）':'Discounted price (auto, editable)','不指定':'Not set','如：修补、卡贴、用掉赠送护理':'e.g. repair, stickers, used a free care','确认扣款':'Charge card','取消':'Cancel','请填写价格':'Please enter a price',
+'扣款后余额':'Balance after','余额不足）':'insufficient balance)','已扣款':'Charged','删除这条':'Delete this',
+/* 充值 / 收款码 */
+'充值 ·':'Top up ·','充值金额':'Amount','如 5000':'e.g. 5000','收款方式':'Payment method','现金':'Cash','其他':'Other','微信收款':'WeChat Pay','支付宝收款':'Alipay','赠送 / 备注':'Bonus / notes','如：送一次手部护理':'e.g. one free hand care',
+'确认充值':'Confirm top-up','已收款，确认充值':'Paid — confirm top-up','收款二维码':'Payment QR','充值后余额':'Balance after','将升级为':'will upgrade to','该会员为自定义折扣，折扣不变）':'custom discount, unchanged)','已充值':'Topped up','请填写金额':'Please enter an amount',
+'会员卡充值':'Card top-up','请扫码支付':'Scan to pay','请扫码支付，付款时请输入以上金额':'Scan to pay and enter the amount above','返回':'Back','请在自己手机上确认到账后再点确认':'Confirm the payment arrived on your phone before confirming',
+'收款后点「返回」，填写金额再点「确认充值」记入会员卡':'After payment tap “Back”, enter the amount and tap “Confirm top-up”','还没有收款二维码':'No payment QR yet','去上传':'Upload now',
+'先到「店铺 → 店铺设置 → 收款二维码」上传微信 / 支付宝收款码，之后这里点一下就能给顾客扫码。':'Upload your WeChat / Alipay QR in “Shop → Shop settings → Payment QR” first; then one tap shows it to the customer.',
+'请联系店铺管理员在「店铺设置」里上传收款二维码。':'Ask the shop admin to upload a payment QR in “Shop settings”.','还没有上传收款码，请到 店铺 → 店铺设置 上传':'No payment QR yet — upload one in Shop → Shop settings','记录中…':'Saving…',
+/* 账单 */
+'消费账单':'Receipt','账单号':'Receipt no.','项目':'Item','项目数':'Items','原价':'Price','实收':'Paid','原价合计':'Subtotal','会员优惠':'Member discount','本次实付（会员卡扣款）':'Paid (from member card)','消费前余额':'Balance before','会员余额':'Card balance',
+'感谢光临 · 期待您的下次到来':'Thank you · see you next time','打印':'Print','账单图片':'Receipt image','拍照（手部模板）':'Photo (hand guide)','上传照片':'Upload photo','关闭':'Close','生成中…':'Generating…',
+'账单图片生成失败，请稍后重试':'Failed to create the receipt image, please retry','生成失败，可改用「账单图片」或「打印」':'Failed — try “Receipt image” or “Print”','已生成':'Created','下载图片':'Download image',
+'长按图片 →「保存图片」到相册，或「发送给朋友」直接发给顾客':'Long-press the image → “Save image”, or “Send to friend” to share with the customer','右键图片另存，或点右上角下载':'Right-click to save, or use Download at the top right','当天没有消费记录':'No spend on this day','会员级别 · 折扣':'Level · discount','无折扣':'No discount',
+/* 相机 */
+'把手放进轮廓里 · 指甲对准粉色框 · 光线均匀、手机与手平行':'Place the hand in the outline · nails in the pink boxes · even light, phone parallel to the hand',
+'左手':'Left hand','右手':'Right hand','相册':'Album','拍照':'Take photo','重拍':'Retake','使用这张':'Use this','相机还没准备好':'Camera is not ready','打开系统相机':'Open system camera','微信里无法直接打开实时取景。':'Live camera is not available inside WeChat.',
+'无法打开摄像头（需要允许相机权限）。':'Cannot open the camera (camera permission needed).','点下面按钮用系统相机拍照，或点右上角「相册」选择照片。':'Use the button below for the system camera, or “Album” at the top right.',
+'正在上传':'Uploading','照片已保存':'Photo saved','有照片上传失败：':'Some photos failed to upload: ','本机存储已满，照片未能保存':'Device storage is full; photo not saved','删除照片':'Delete photo','删除这张作品照片？删除后无法恢复。':'Delete this photo? This cannot be undone.',
+/* 作品集 */
+'搜索项目 / 标签 / 说明':'Search item / tag / note','隐藏顾客信息':'Hide customer info','展示模式':'Slideshow','清除筛选':'Clear filters','没有符合条件的作品':'No matching photos','还没有作品照片':'No photos yet','在会员账单里点「拍照」或「上传照片」，照片会自动出现在这里':'Take or upload photos from a member’s receipt; they appear here automatically',
+'未打标签':'Untagged','标签（点选，可多选）':'Tags (tap to select)','新标签，回车添加':'New tag, press Enter','说明':'Note','如：秋冬酒红猫眼 + 金箔':'e.g. burgundy cat-eye + gold foil','案例原价（元，不打折）':'List price (no discount)','不填就自动用当天消费记录的原价；填了以这里为准':'Leave empty to use that day’s list price','默认取当天消费原价 ¥':'Default: that day’s list price ¥','例如 388':'e.g. 388','件作品':'photos','作品':'Photos',
+/* 店铺概览 */
+'今天':'Today','本周':'This week','本月':'This month','上月':'Last month','今年':'This year','全部':'All','充值实收':'Top-ups received','消费耗卡（折后）':'Card spend (discounted)','折扣让利':'Discounts given','到店人次':'Visits','卡内总余额':'Total card balance',
+'待消费储值（全部）':'Unspent stored value (all)','个项目':'item(s)','客单价':'Avg. ticket','共':'Total','位会员':'members','趋势图':'Trend','按日':'Daily','按月':'Monthly','每日消费（折后）':'Daily spend (discounted)','每日充值':'Daily top-ups',
+'项目排行':'Top items','消费排行':'Top spenders','这段时间消费最多的会员':'Members who spent most in this period','这段时间没有消费':'No spend in this period','美甲师业绩':'Nail artist performance','业绩（折后）':'Sales (discounted)','次':'times',
+'还没有设置美甲师。到':'No nail artists yet. Add them in','添加后，消费时可选择美甲师，这里会按人统计业绩。':'Once added, pick the artist when charging and sales are tallied here.','储值概况':'Stored value','余额预警':'Low balance','沉睡会员':'Dormant members','可提醒续卡':'remind to top up','天没来店，可以发消息召回':'days since last visit — send a message','超过':'Over','余额低于':'Balance below',
+'会员总表':'All members','按余额从高到低，点名字查看登记表':'Sorted by balance; tap a name to open the card','人均余额':'Avg. balance','会员总数':'Total members','消费次数':'Visits','未记录':'Not recorded','未指定':'Not set','全部美甲师':'All artists','全部日期':'All dates','至':'to',
+'搜索会员 / 项目 / 备注':'Search member / item / note','类型':'Type','实扣/充值':'Charged/top-up','没有符合条件的记录':'No matching records','仅显示最近 500 条，请缩小日期范围':'Showing the latest 500 only; narrow the date range','复制表格':'Copy table','条流水':'records','条 · 充值':'records · top-ups','笔':'txns','合计':'Total','按折后金额':'by discounted amount',
+/* 店铺设置 */
+'店铺信息':'Shop info','店铺名称和 Logo 会显示在页面顶部、登录页、会员登记表和账单上':'Shop name and logo appear in the header, login page, member card and receipts','店铺名称':'Shop name','上传 Logo':'Upload logo','移除':'Remove','无 Logo':'No logo','建议方形、透明背景 PNG，会自动缩小':'Square transparent PNG recommended; resized automatically','保存店铺信息':'Save shop info','店铺信息已保存':'Shop info saved',
+'会员级别':'Member levels','会员按「累计充值」自动升级，并享受对应折扣。单个会员也可以手动指定级别或自定义折扣。':'Members upgrade automatically by total top-ups and get that level’s discount. You can also set a level or custom discount per member.','级别名称':'Level name','颜色':'Color','折扣':'Discount','权益说明（选填）':'Perks (optional)','添加级别':'Add level','至少保留一个会员级别':'Keep at least one level','享':'gets',
+'项目价目表':'Price list','消费时点选项目会自动填入原价（价格留空则手动输入）':'Picking an item fills in its price (leave empty to type it each time)','项目名称':'Item name','添加项目':'Add item','每行一个名字，消费时可选择，用于统计业绩':'One name per line; choose when charging, used for sales stats','提醒规则':'Reminders','余额低于（元）提醒续卡':'Remind to top up when balance is below','超过几天没来算沉睡':'Days without a visit = dormant',
+'款式标签 · 加价':'Style tags · add-on prices','标签名，如 猫眼':'Tag, e.g. cat-eye','加价':'Add-on','添加标签':'Add tag','收款码':'Payment QR','上传二维码':'Upload QR','名称，如：微信收款':'Name, e.g. WeChat Pay','已上传':'Uploaded','未上传':'Not uploaded','更换图片':'Change image','添加收款码':'Add payment QR',
+'上传微信 / 支付宝等收款码。会员充值时可以直接给顾客扫码，确认收到款后再点「已收款，确认充值」记入会员卡。':'Upload WeChat / Alipay QR codes. When topping up, show the QR to the customer, then tap “Paid — confirm top-up”.',
+'修改价目、级别、收款码、标签等后，记得点保存':'Remember to save after changing prices, levels, QR codes or tags','保存全部设置':'Save all settings','保存':'Save','保存中…':'Saving…','设置已保存':'Settings saved','已保存':'Saved','保存失败，请检查网络后重试':'Save failed, check your network and retry','保存失败：':'Save failed: ',
+'数据备份':'Backup','复制全部数据（会员、流水、设置）保存到备忘录或微信收藏，以防万一':'Copy all data (members, transactions, settings) to your notes, just in case','复制备份数据':'Copy backup','从备份恢复':'Restore from backup','粘贴之前复制的备份数据。同一条记录会被覆盖，其他数据保留。':'Paste a backup copied earlier. Matching records are overwritten; others are kept.','恢复':'Restore','恢复中…':'Restoring…','已恢复':'Restored','内容格式不对':'Invalid format','已复制备份数据':'Backup copied',
+'图片无法读取':'Cannot read the image','没有修改店铺设置的权限':'No permission to change shop settings','没有查看经营数据的权限':'No permission to view business data',
+'标签用于作品分类。填了加价的标签，消费时选中会在项目基础价上加钱（例：美甲 288 + 猫眼 50 = 338）；不加价的留空。':'Tags classify gallery photos. Tags with an add-on price are added to the base price when selected (e.g. manicure 288 + cat-eye 50 = 338); leave empty for no add-on.',
+/* 员工 */
+'员工账号与权限':'Staff accounts & permissions','管理员可以添加员工、分配角色和权限、停用账号':'Admins can add staff, assign roles and permissions, and disable accounts','添加员工':'Add staff','还没有员工':'No staff yet','角色':'Role','权限':'Permissions','状态':'Status','正常':'Active','已停用':'Disabled','编辑员工':'Edit staff','登录邮箱':'Login email','员工自己的邮箱':'Staff member’s email','如：小美':'e.g. Amy',
+'登录密码':'Login password','重置登录密码':'Reset login password','至少 6 位，告诉员工用这个密码登录':'At least 6 characters; give this to the staff member','留空表示不修改密码':'Leave empty to keep the password','保存后员工就能直接用这个邮箱和密码登录':'After saving, staff can log in with this email and password','账号启用':'Account enabled',
+'员工怎么登录':'How staff log in','管理员在这里「添加员工」，填写邮箱、登录密码，并分配角色和权限；':'The admin taps “Add staff” here, enters an email and password, and assigns a role and permissions;','把邮箱和密码告诉员工，员工打开本网站直接登录，只能看到和操作被允许的功能；':'give the email and password to the staff member; they log in and only see what they are allowed to;',
+'员工忘记密码：点「编辑」在「重置登录密码」里填新密码；停用或删除后立即无法访问数据。':'Forgot password: tap “Edit” and set a new one under “Reset login password”. Disabled or deleted accounts lose access immediately.',
+'只有管理员可以管理员工账号':'Only admins can manage staff accounts','这个邮箱已经添加过了':'This email has already been added','请填写正确的邮箱':'Please enter a valid email','密码至少 6 位':'Password must be at least 6 characters','请设置至少 6 位的登录密码':'Please set a login password of at least 6 characters',
+'员工账号已创建，可以直接登录':'Staff account created; they can log in now','已保存，新密码已生效':'Saved; the new password is active','账号设置失败：':'Account setup failed: ','删除员工账号「':'Delete staff account “','登录账号和权限会一起删除，该邮箱将无法再登录。':'The login and permissions will be deleted; this email can no longer log in.','删除登录账号失败：':'Failed to delete login: ',
+'不能修改自己的管理员角色，避免把自己锁在外面':'You cannot change your own admin role (to avoid locking yourself out)','全部权限 + 员工管理':'All permissions + staff management','同时包含：':'Also includes:',
+'登记消费':'Record spend','会员充值':'Top up members','新增 / 编辑会员':'Add / edit members','删除会员、记录':'Delete members & records','查看完整手机号':'See full phone numbers','拍照、上传和管理作品':'Take, upload & manage photos','查看店铺和经营数据':'View shop & business data','修改店铺设置（价目、级别、品牌）':'Change shop settings (prices, levels, brand)',
+'你没有「':'You don’t have the “','的权限，请联系管理员':'” permission; contact the admin',
+/* 复制 / 通用 */
+'请手动复制':'Please copy manually','长按下面的文字 →「全选」→「复制」':'Long-press the text below → “Select all” → “Copy”','好了':'Done','已复制，可直接粘贴到 Excel':'Copied — paste into Excel','已复制，可粘贴到微信发给顾客':'Copied — paste into WeChat for the customer','复制失败':'Copy failed',
+'已删除':'Deleted','已保存，':'Saved, ','确定':'OK','添加':'Add','金额':'Amount','标签':'Tags','全选」':'Select all”','复制」':'Copy”',
+/* 默认的项目 / 标签 / 级别（店里改过名的保持原样） */
+'美甲':'Manicure','美睫':'Lashes','美足':'Pedicure','手部护理':'Hand care','脚部护理':'Foot care','卸甲':'Removal','修补':'Repair',
+'纯色':'Solid','渐变':'Ombré','猫眼':'Cat-eye','法式':'French','手绘':'Hand-painted','贴钻':'Rhinestones','晕染':'Blooming','磨砂':'Matte','短甲':'Short','长甲':'Long','延长':'Extensions','裸色系':'Nude','红色系':'Reds','粉色系':'Pinks','秋冬':'Fall/Winter','春夏':'Spring/Summer','新娘':'Bridal','节日':'Holiday',
+'普通会员':'Regular','银卡会员':'Silver','金卡会员':'Gold','钻石会员':'Diamond','全场 9 折':'10% off everything','全场 85 折，生日月送手部护理一次':'15% off everything, free hand care in birthday month','全场 8 折，优先预约':'20% off everything, priority booking',
+'权益：':'Perks: ','级别：':'Level: ','折扣：':'Discount: ','当前余额：':'Balance: ','姓名：':'Name: ','电话：':'Phone: ','备注：':'Notes: ','自定义：':'Custom: '
+};
+/* 带数字的句子 */
+const I18N_RX=[
+ [/^共\s*(\d+)\s*位会员$/,'$1 members'],[/^(\d+)\s*笔$/,'$1 txn(s)'],[/^(\d+)\s*个项目$/,'$1 item(s)'],[/^(\d+)\s*次$/,'$1 visits'],[/^(\d+)\s*天$/,'$1 days'],[/^(\d+)\s*张$/,'$1 photos'],[/^(\d+)\s*件作品$/,'$1 photos'],
+ [/^原价\s*¥\s*([\d,.]+)$/,'Price ¥$1'],[/^原价合计\s*¥\s*([\d,.]+)$/,'Subtotal ¥$1'],[/^客单价\s*¥\s*([\d,.]+)$/,'Avg. ticket ¥$1'],[/^正在上传\s*(\d+)\s*张照片…$/,'Uploading $1 photos…'],
+ [/^记录（(\d+)）$/,'Records ($1)'],[/^(\d+)\s*条流水/,'$1 records']
+];
+const I18N_KEYS=Object.keys(I18N).filter(k=>k.length>1).sort((a,b)=>b.length-a.length);
+const CJK=/[㐀-鿿]/;
+function trText(s){
+  if(LANG!=='en'||!s||!CJK.test(s))return s;
+  const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0],core=s.trim();
+  if(I18N[core]!==undefined)return lead+I18N[core]+tail;
+  for(const [rx,rep] of I18N_RX){if(rx.test(core))return lead+core.replace(rx,rep)+tail}
+  let out=core,hit=false;
+  for(const k of I18N_KEYS){if(out.includes(k)){out=out.split(k).join('\u0001'+I18N[k]+'\u0002');hit=true}}
+  if(!hit)return s;
+  out=out.replace(/\u0002\u0001/g,' ').replace(/([^\s(（“"\u0001])\u0001/g,'$1 ').replace(/\u0002([^\s)）”"，。,.:：;!?、·\u0002])/g,' $1').replace(/[\u0001\u0002]/g,'')
+    .replace(/「/g,'“').replace(/」/g,'”').replace(/，/g,', ').replace(/。/g,'. ').replace(/：/g,': ').replace(/；/g,'; ').replace(/？/g,'? ').replace(/（/g,' (').replace(/）/g,')').replace(/、/g,', ').replace(/\s{2,}/g,' ').trim();
+  return lead+out+tail;
+}
+const I18N_ATTRS=['placeholder','title','aria-label','alt'];
+function trAttrs(el){for(const a of I18N_ATTRS){const v=el.getAttribute(a);if(v&&CJK.test(v)){const t=trText(v);if(t!==v)el.setAttribute(a,t)}}}
+function trNode(n){
+  if(LANG!=='en'||!n)return;
+  if(n.nodeType===3){const p=n.parentNode;if(!p||p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.nodeName==='TEXTAREA'||(p.closest&&p.closest('[data-noi18n]')))return;
+    const v=n.nodeValue;if(CJK.test(v)){const t=trText(v);if(t!==v)n.nodeValue=t}return}
+  if(n.nodeType!==1||n.nodeName==='SCRIPT'||n.nodeName==='STYLE'||n.closest('[data-noi18n]'))return;
+  trAttrs(n);if(n.nodeName==='INPUT'||n.nodeName==='TEXTAREA')return;
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let c;
+  while((c=w.nextNode())){if(c.nodeType===3)trNode(c);else if(c.nodeName!=='SCRIPT'&&c.nodeName!=='STYLE')trAttrs(c)}
+}
+function setLang(l){try{localStorage.setItem('ione_lang',l)}catch(e){}location.reload()}
+function langBtnHTML(){return `<button type="button" class="btn sec sm lang-btn" onclick="setLang('${LANG==='en'?'zh':'en'}')" title="中文 / English">${LANG==='en'?'中文':'EN'}</button>`}
+(function initI18n(){
+  document.documentElement.lang=LANG==='en'?'en':'zh-CN';
+  const fill=()=>document.querySelectorAll('.lang-slot').forEach(e=>e.innerHTML=langBtnHTML());
+  if(document.body)fill();else document.addEventListener('DOMContentLoaded',fill);
+  if(LANG!=='en')return;
+  document.title=trText(document.title);
+  const run=()=>{trNode(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else{m.addedNodes.forEach(trNode);if(m.type==='attributes')trNode(m.target)}}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']})};
+  if(document.body)run();else document.addEventListener('DOMContentLoaded',run);
+})();
+
 const DEFAULT_SETTINGS={items:[{name:'美甲',price:''},{name:'美睫',price:''},{name:'美足',price:''},{name:'手部护理',price:''},{name:'脚部护理',price:''},{name:'卸甲',price:''},{name:'修补',price:''}],staff:[],lowBalance:300,sleepDays:45};
 let db=null, mode='loading', members=[], txns=[], settings={...DEFAULT_SETTINGS}, selId=null, readOnly=false;
 let range={k:'month',from:'',to:''}, flowF={type:'all',q:'',staff:''}, trendMetric='consume';
@@ -378,7 +512,7 @@ const sumExpr=s=>String(s||'').split(/[+＋]/).reduce((a,x)=>{const m=x.match(/-
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function banner(t){const b=$('banner');b.textContent=t||'';b.style.display=t?'block':'none'}
 const CN=['','一','二','三','四','五','六','七','八','九'];
-const discLabel=d=>{d=+d;if(!d||d>=1)return'无折扣';const z=Math.round(d*100);return z%10===0?CN[z/10]+'折':CN[Math.floor(z/10)]+CN[z%10]+'折'};
+const discLabel=d=>{d=+d;if(!d||d>=1)return'无折扣';if(LANG==='en')return (100-Math.round(d*100))+'% off';const z=Math.round(d*100);return z%10===0?CN[z/10]+'折':CN[Math.floor(z/10)]+CN[z%10]+'折'};
 const memberName=id=>(members.find(m=>m.id===id)||{}).name||'(已删除)';
 
 /* ---------- storage (Supabase) ---------- */
@@ -498,9 +632,9 @@ function renderMain(){
   const rows=ts.map((t,i)=>{
     const prev=ts[i-1];const showDate=!prev||prev.date!==t.date;
     if(t.type==='recharge'){run+=+t.amount||0;
-      return `<tr class="rc"><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">充值${t.payMethod?`<span class="tag">${esc(t.payMethod)}</span>`:''}${t.levelName?`<span class="tag g">${esc(t.levelName)}</span>`:(t.discount?`<span class="tag g">${discLabel(t.discount)}</span>`:'')}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${money(t.amount)}</td><td></td><td><b>${money(run)}</b></td><td>${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`}
+      return `<tr class="rc"><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">充值${t.payMethod?`<span class="tag">${esc(t.payMethod)}</span>`:''}${t.levelName?`<span class="tag g">${esc(t.levelName)}</span>`:(t.discount?`<span class="tag g">${discLabel(t.discount)}</span>`:'')}${t.note?'<div class="sub" data-noi18n>'+esc(t.note)+'</div>':''}</td><td>${money(t.amount)}</td><td></td><td><b>${money(run)}</b></td><td>${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`}
     run-=+t.paid||0;
-    return `<tr><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">${esc(t.item)}${styleTagsHTML(t)}${t.staff?'<span class="tag">'+esc(t.staff)+'</span>':''}${t.note?'<div class="sub">'+esc(t.note)+'</div>':''}</td><td>${esc(t.origText||money(t.orig))}</td><td>${money(t.paid)}</td><td>${money(run)}</td><td style="white-space:nowrap">${!ts.slice(0,i).some(x=>x.date===t.date&&x.type!=='recharge')?`<button class="billbtn" onclick="openBill('${m.id}','${t.date}')">账单${worksOf(m.id,t.date).length?' 📷'+worksOf(m.id,t.date).length:''}</button> `:''}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`;
+    return `<tr><td class="date">${showDate?shortDate(t.date):''}</td><td class="item">${esc(t.item)}${styleTagsHTML(t)}${t.staff?'<span class="tag">'+esc(t.staff)+'</span>':''}${t.note?'<div class="sub" data-noi18n>'+esc(t.note)+'</div>':''}</td><td data-noi18n>${esc(t.origText||money(t.orig))}</td><td>${money(t.paid)}</td><td>${money(run)}</td><td style="white-space:nowrap">${!ts.slice(0,i).some(x=>x.date===t.date&&x.type!=='recharge')?`<button class="billbtn" onclick="openBill('${m.id}','${t.date}')">账单${worksOf(m.id,t.date).length?' 📷'+worksOf(m.id,t.date).length:''}</button> `:''}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`;
   }).join('');
   const bal=balanceOf(m);
   $('main').innerHTML=`
@@ -511,7 +645,7 @@ function renderMain(){
     <div><div class="l">姓名</div><div class="v">${esc(m.name)}</div></div>
     <div><div class="l">电话</div><div class="v">${esc(showPhone(m.phone)||'—')}</div></div>
   </div>
-  ${m.note?`<div class="note">📌 ${esc(m.note)}</div>`:''}${(levelOf(m)||{}).perks?`<div class="note" style="background:#fbf6ea;color:#8a6a1f">★ ${esc(levelOf(m).name)}权益：${esc(levelOf(m).perks)}</div>`:''}
+  ${m.note?`<div class="note">📌 <span data-noi18n>${esc(m.note)}</span></div>`:''}${(levelOf(m)||{}).perks?`<div class="note" style="background:#fbf6ea;color:#8a6a1f">★ ${esc(levelOf(m).name)}权益：${esc(levelOf(m).perks)}</div>`:''}
   <div class="balance-row">
     <div class="bal">当前余额<b style="color:${bal<0?'var(--red)':''}">${fmtMoney(bal)}</b></div>
     <div class="acts">
@@ -669,7 +803,7 @@ function adminFlow(){
   </div>
   <div class="box" style="padding:0"><div style="padding:12px 16px;border-bottom:1px solid var(--line)" class="sub">${ts.length} 条 · 充值 <b style="color:var(--green)">${fmtMoney(sumR)}</b> · 消费 <b style="color:var(--accent-d)">${fmtMoney(sumC)}</b></div>
   <div style="overflow-x:auto"><table><thead><tr><th>日期</th><th class="l">会员</th><th>类型</th><th class="l">项目</th><th>美甲师</th><th class="r">原价</th><th class="r">实扣/充值</th><th></th></tr></thead><tbody>
-  ${ts.slice(0,500).map(t=>`<tr class="${t.type==='recharge'?'rc':''}"><td>${shortDate(t.date)}<div class="sub">${(t.date||'').slice(0,4)}</div></td><td class="l"><span class="lnk" onclick="select('${t.memberId}')">${esc(memberName(t.memberId))}</span></td><td>${t.type==='recharge'?'<span class="tag g">充值</span>':'<span class="tag">消费</span>'}</td><td class="l">${t.type==='recharge'?((t.payMethod?`<span class="tag">${esc(t.payMethod)}</span> `:'')+(t.note?esc(t.note):(t.payMethod?'':'—'))):esc(t.item)+styleTagsHTML(t)+(t.note?'<div class="sub">'+esc(t.note)+'</div>':'')}</td><td>${esc(t.staff||'')}</td><td class="r">${t.type==='recharge'?'':esc(t.origText||money(t.orig))}</td><td class="r"><b>${money(t.type==='recharge'?t.amount:t.paid)}</b></td><td style="white-space:nowrap">${t.type==='recharge'?'':`<button class="billbtn" onclick="openBill('${t.memberId}','${t.date}')">账单</button> `}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="sub" style="padding:30px">没有符合条件的记录</td></tr>'}
+  ${ts.slice(0,500).map(t=>`<tr class="${t.type==='recharge'?'rc':''}"><td>${shortDate(t.date)}<div class="sub">${(t.date||'').slice(0,4)}</div></td><td class="l"><span class="lnk" onclick="select('${t.memberId}')">${esc(memberName(t.memberId))}</span></td><td>${t.type==='recharge'?'<span class="tag g">充值</span>':'<span class="tag">消费</span>'}</td><td class="l">${t.type==='recharge'?((t.payMethod?`<span class="tag">${esc(t.payMethod)}</span> `:'')+(t.note?esc(t.note):(t.payMethod?'':'—'))):esc(t.item)+styleTagsHTML(t)+(t.note?'<div class="sub" data-noi18n>'+esc(t.note)+'</div>':'')}</td><td>${esc(t.staff||'')}</td><td class="r" data-noi18n>${t.type==='recharge'?'':esc(t.origText||money(t.orig))}</td><td class="r"><b>${money(t.type==='recharge'?t.amount:t.paid)}</b></td><td style="white-space:nowrap">${t.type==='recharge'?'':`<button class="billbtn" onclick="openBill('${t.memberId}','${t.date}')">账单</button> `}${can('delete')?`<button class="x" onclick="askDelTxn('${t.id}')">删除</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="sub" style="padding:30px">没有符合条件的记录</td></tr>'}
   </tbody></table></div>${ts.length>500?'<div class="sub" style="padding:10px 16px">仅显示最近 500 条，请缩小日期范围</div>':''}</div>`;
 }
 function adminSettings(){
@@ -1072,8 +1206,8 @@ function billHTML(memberId,date,forPrint){
       ${b.staff?`<div><span>美甲师</span>${esc(b.staff)}</div>`:''}
     </div>
     <table class="bill-t"><thead><tr><th class="l">项目</th><th class="r">原价</th><th class="r">实收</th></tr></thead><tbody>
-      ${b.items.map(t=>`<tr><td class="l">${esc(t.item)}${styleTagsHTML(t,'bt')}${t.origText?`<div class="sub">${esc(t.origText)}</div>`:''}</td><td class="r">${money(t.orig)}</td><td class="r">${money(t.paid)}</td></tr>`).join('')||'<tr><td colspan="3" class="sub" style="text-align:center">当天没有消费记录</td></tr>'}
-      ${b.recharges.map(t=>`<tr class="rc"><td class="l">会员卡充值${t.payMethod?`（${esc(t.payMethod)}）`:''}${t.note?`<div class="sub">${esc(t.note)}</div>`:''}</td><td class="r"></td><td class="r">+${money(t.amount)}</td></tr>`).join('')}
+      ${b.items.map(t=>`<tr><td class="l">${esc(t.item)}${styleTagsHTML(t,'bt')}${t.origText?`<div class="sub" data-noi18n>${esc(t.origText)}</div>`:''}</td><td class="r">${money(t.orig)}</td><td class="r">${money(t.paid)}</td></tr>`).join('')||'<tr><td colspan="3" class="sub" style="text-align:center">当天没有消费记录</td></tr>'}
+      ${b.recharges.map(t=>`<tr class="rc"><td class="l">会员卡充值${t.payMethod?`（${esc(t.payMethod)}）`:''}${t.note?`<div class="sub" data-noi18n>${esc(t.note)}</div>`:''}</td><td class="r"></td><td class="r">+${money(t.amount)}</td></tr>`).join('')}
     </tbody></table>
     <div class="bill-sum">
       <div><span>原价合计</span>¥${money(b.orig)}</div>
