@@ -6,7 +6,7 @@
 
 **A member stored-value card system for small nail & lash salons — one HTML file + a free cloud database, works on phone and desktop.**
 
-[中文](#中文) · [English](#english) · 在线使用 Live：**[ionenail.xyz](https://ionenail.xyz)** ｜ [ione-nail.vercel.app](https://ione-nail.vercel.app)
+[中文](#中文) · [English](#english) · 在线使用 Live：**[ionenail.xyz](https://ionenail.xyz)**
 
 ![店铺经营概览](screenshots/zh-d-overview.jpg)
 
@@ -22,7 +22,7 @@
 
 IONE NAIL 从一张纸质「会员登记表」演变而来：把会员充值、每次消费扣卡、折扣、余额、账单、作品集都搬到网上，店主和美甲师在手机或电脑上登录就能用，多台设备实时同步。
 
-- 🌐 **在线地址**：<https://ionenail.xyz>（中国内地可访问）／ <https://ione-nail.vercel.app>（海外）
+- 🌐 **在线地址**：<https://ionenail.xyz>
   - 这是 IONE NAIL 门店自己在用的系统，需要店铺账号登录。想自己用？按下面「自己部署」几分钟就能有一套属于你的。
 - 🆓 **零成本**：前端是一个 `index.html`，数据存在 Supabase 免费版；托管用 Vercel 或腾讯云 EdgeOne Pages 免费版。
 - 🔀 **中英文一键切换**：右上角 `EN / 中文` 按钮，首次打开按浏览器语言自动选择。
@@ -120,7 +120,7 @@ screenshots/          README 截图
 
 IONE NAIL started as a paper member card at a small nail salon. It moves top-ups, per-visit card deductions, member discounts, balances, receipts and a works gallery online. The owner and nail artists log in from any phone or computer, and every device stays in sync in real time.
 
-- 🌐 **Live**: <https://ionenail.xyz> (reachable from mainland China) / <https://ione-nail.vercel.app>
+- 🌐 **Live**: <https://ionenail.xyz>
   - That's the salon's own production instance and needs a shop login. Follow **Self-hosting** below to run your own copy in a few minutes.
 - 🆓 **Free to run**: the front end is a single `index.html`; data lives in Supabase's free tier; host on Vercel or Tencent EdgeOne Pages for free.
 - 🔀 **Chinese / English toggle**: the `EN / 中文` button in the header; the first visit follows the browser language.
