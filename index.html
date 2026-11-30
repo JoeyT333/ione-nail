@@ -367,7 +367,8 @@ button,a,label,.chip,.wcard,.lnk{-webkit-tap-highlight-color:transparent}
 /* ---------- 中英文切换 / Language switch ----------
    页面仍按中文渲染，切到 English 时在显示层把界面文字替换成英文。
    顾客姓名、备注等店里自己录入的内容保持原样。 */
-let LANG=(()=>{try{return localStorage.getItem('ione_lang')||''}catch(e){return ''}})()||(/^zh/i.test(navigator.language||'zh')?'zh':'en');
+const LANG_KEY=window.IONE_DEMO?'ione_demo_lang':'ione_lang';
+let LANG=(()=>{try{return localStorage.getItem(LANG_KEY)||''}catch(e){return ''}})()||(window.IONE_DEMO?'en':(/^zh/i.test(navigator.language||'zh')?'zh':'en'));
 const I18N={
 /* 导航 / 顶部 */
 '店铺':'Shop','会员':'Members','作品集':'Gallery','新增会员':'New member','退出':'Log out','退出登录':'Log out','管理员':'Admin','店长':'Manager','前台':'Reception','美甲师':'Nail artist','自定义':'Custom',
@@ -483,7 +484,7 @@ function trNode(n){
   const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let c;
   while((c=w.nextNode())){if(c.nodeType===3)trNode(c);else if(c.nodeName!=='SCRIPT'&&c.nodeName!=='STYLE')trAttrs(c)}
 }
-function setLang(l){try{localStorage.setItem('ione_lang',l)}catch(e){}location.reload()}
+function setLang(l){try{localStorage.setItem(LANG_KEY,l)}catch(e){}location.reload()}
 function langBtnHTML(){return `<button type="button" class="btn sec sm lang-btn" onclick="setLang('${LANG==='en'?'zh':'en'}')" title="中文 / English">${LANG==='en'?'中文':'EN'}</button>`}
 (function initI18n(){
   document.documentElement.lang=LANG==='en'?'en':'zh-CN';
