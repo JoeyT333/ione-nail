@@ -57,9 +57,7 @@ IONE NAIL 从一张纸质「会员登记表」演变而来：把会员充值、�
 <img src="screenshots/zh-m-overview.jpg" width="240"> <img src="screenshots/zh-m-members.jpg" width="240"> <img src="screenshots/zh-m-bill.jpg" width="240">
 </p>
 
-English UI:
-
-![English](screenshots/en-d-members.jpg)
+英文界面截图见下方 [English](#english) 部分。
 
 ### 自己部署（约 10 分钟）
 
@@ -135,6 +133,18 @@ IONE NAIL started as a paper member card at a small nail salon. It moves top-ups
 - **Payment QR** — upload your WeChat/Alipay QR and pop it up during a top-up.
 - **Staff & permissions** — admins create staff logins in the app and grant per-feature permissions, enforced by Postgres row-level security.
 - **Responsive** — desktop, iPhone, Android and WeChat's in-app browser.
+
+### Screenshots
+
+| Member card | Receipt (print / image / PDF) |
+|---|---|
+| ![Members](screenshots/en-d-members.jpg) | ![Receipt](screenshots/en-d-bill.jpg) |
+| **Shop overview** | **Gallery** |
+| ![Overview](screenshots/en-d-overview.jpg) | ![Gallery](screenshots/en-d-works.jpg) |
+
+Mobile:
+
+<img src="screenshots/en-m-members.jpg" width="240">
 
 ### Self-hosting
 
