@@ -6,7 +6,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>IONE NAIL 会员管理系统</title>
-<script src="/lib/supabase.js"></script>
+<script>window.IONE_DEMO=/[?&]demo\b/.test(location.search);document.write(window.IONE_DEMO?'<script src="demo/demo.js"><\/script>':'<script src="/lib/supabase.js"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
 <script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1433,7 +1433,7 @@ function applyBrand(){
   const b=document.querySelector('.top .brand');
   if(b)b.innerHTML=`${logoImg('logo')}<span>${esc(shopName())}</span>`;
   document.title=shopName()+' 会员管理系统';
-  if(mode==='sb'){try{localStorage.setItem(LS+'_brand',JSON.stringify({name:shopName(),logo:settings.logo||''}))}catch(e){}}
+  if(mode==='sb'&&!window.IONE_DEMO){try{localStorage.setItem(LS+'_brand',JSON.stringify({name:shopName(),logo:settings.logo||''}))}catch(e){}}
 }
 function cachedBrand(){try{return JSON.parse(localStorage.getItem(LS+'_brand')||'null')}catch(e){return null}}
 function readLogoFile(file){

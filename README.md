@@ -7,7 +7,13 @@
 
 **给美甲 / 美睫小店用的会员储值卡管理系统 · 一个网页文件 + 免费云数据库，手机电脑都能用**
 
-[English](#english) · [中文](#中文) · Live 在线使用：**[ionenail.xyz](https://ionenail.xyz)**
+[![Live Demo 在线体验](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-c0606f?style=for-the-badge)](https://ionenail.xyz/?demo)
+&nbsp;
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJoeyT333%2Fione-nail&env=SUPABASE_URL,SUPABASE_ANON_KEY&envDescription=Supabase%20Project%20URL%20and%20publishable%20(anon)%20key&envLink=https%3A%2F%2Fsupabase.com%2Fdashboard%2Fproject%2F_%2Fsettings%2Fapi&project-name=ione-nail&repository-name=ione-nail)
+
+**No sign-up needed — open the demo and click around. 免登录，打开就能试。**
+
+[English](#english) · [中文](#中文)
 
 ![Shop overview](screenshots/en-d-overview.jpg)
 
@@ -23,8 +29,8 @@
 
 IONE NAIL started as a paper member card at a small nail salon. It moves top-ups, per-visit card deductions, member discounts, balances, receipts and a works gallery online. The owner and nail artists log in from any phone or computer, and every device stays in sync in real time.
 
-- 🌐 **Live**: <https://ionenail.xyz>
-  - That's the salon's own production instance and needs a shop login. Follow **Self-hosting** below to run your own copy in a few minutes.
+- ▶️ **Live demo (no login)**: <https://ionenail.xyz/?demo> — a fictional shop with 8 members and months of records. Everything you change stays in your own browser; hit **Reset** to start over.
+- 🌐 **Production**: <https://ionenail.xyz> is the salon's own instance (shop login required). Follow **Quick start** below to get your own copy in about 10 minutes.
 - 🆓 **Free to run**: the front end is a single `index.html`; data lives in Supabase's free tier; host on Vercel or Tencent EdgeOne Pages for free.
 - 🔀 **Chinese / English toggle**: the `EN / 中文` button in the header; the first visit follows the browser language.
 
@@ -51,15 +57,19 @@ Mobile:
 
 <img src="screenshots/en-m-members.jpg" width="240">
 
-### Self-hosting
+### Quick start (one-click deploy, ~10 min)
 
-1. **Get the code** — *Code → Download ZIP* or `git clone`.
-2. **Create a Supabase project** (free) and run in the SQL Editor, in order:
-   `sql/01_schema.sql`, `sql/02_rls.sql` (**replace `owner@example.com` with the owner's login email first**), `sql/03_staff.sql`, and optionally `sql/04_demo_data.sql` (fictional sample members and transactions to try things out).
-   Then add the owner under *Authentication → Users → Add user* (Auto Confirm). (The private `works` storage bucket for photos is created by `01_schema.sql`.)
-3. **Configure** — replace the Supabase URL (`DIRECT`) and publishable (anon) key in `config.js` with your own project's (and into `UPSTREAM` in `edge-functions/sb/[[default]].js` if you use EdgeOne). Never put the `service_role` key in the code.
-4. **Deploy** — import the repo into Vercel (framework: Other), or into Tencent EdgeOne Pages for mainland-China access (the `edge-functions/` proxy Supabase and the JS libraries through your own domain). Or just run `python3 -m http.server` locally.
-5. **Log in** as the owner and set up your logo, levels, price list and tag prices under *Shop → Shop settings*.
+1. **Create a free Supabase project** at <https://supabase.com>.
+2. **Set up the database** — open [`supabase-setup.sql`](supabase-setup.sql), replace every `owner@example.com` with the owner's login email (lowercase), then paste it into *SQL Editor → New query → Run*. Optionally also run [`sql/04_demo_data.sql`](sql/04_demo_data.sql) to start with sample members.
+3. **Create the owner login** — *Authentication → Users → Add user*, same email, tick *Auto Confirm*. (Staff logins are created later inside the app.)
+4. **Deploy** — click [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJoeyT333%2Fione-nail&env=SUPABASE_URL,SUPABASE_ANON_KEY&envDescription=Supabase%20Project%20URL%20and%20publishable%20(anon)%20key&envLink=https%3A%2F%2Fsupabase.com%2Fdashboard%2Fproject%2F_%2Fsettings%2Fapi&project-name=ione-nail&repository-name=ione-nail) and paste two values from *Project Settings → API*: `SUPABASE_URL` (Project URL) and `SUPABASE_ANON_KEY` (publishable / anon key). Never use the `service_role` key.
+5. **Log in** with the owner email and set your logo, levels, price list and tag prices under *Shop → Shop settings*.
+
+**Other ways to run it**
+
+- **Manual / any static host** — edit the two values at the top of `config.js`, then upload the folder anywhere (or `python3 -m http.server` locally).
+- **Mainland China** — import the repo into Tencent EdgeOne Pages and bind your own domain; `edge-functions/` proxies Supabase and the JS libraries through your domain (also set `UPSTREAM` in `edge-functions/sb/[[default]].js`).
+- With no database configured, the app falls back to a single-device local mode.
 
 ---
 
@@ -69,8 +79,8 @@ Mobile:
 
 IONE NAIL 从一张纸质「会员登记表」演变而来：把会员充值、每次消费扣卡、折扣、余额、账单、作品集都搬到网上，店主和美甲师在手机或电脑上登录就能用，多台设备实时同步。
 
-- 🌐 **在线地址**：<https://ionenail.xyz>
-  - 这是 IONE NAIL 门店自己在用的系统，需要店铺账号登录。想自己用？按下面「自己部署」几分钟就能有一套属于你的。
+- ▶️ **在线演示（免登录）**：<https://ionenail.xyz/?demo> —— 一家虚构的演示门店，8 位会员、几个月的充值消费记录，随便点、随便改；所有改动只保存在你自己的浏览器里，点「重置」恢复初始数据。
+- 🌐 **正式站点**：<https://ionenail.xyz> 是 IONE NAIL 门店自己在用的系统（需要店铺账号）。想自己用？按下面「快速部署」约 10 分钟就有一套属于你的。
 - 🆓 **零成本**：前端是一个 `index.html`，数据存在 Supabase 免费版；托管用 Vercel 或腾讯云 EdgeOne Pages 免费版。
 - 🔀 **中英文一键切换**：右上角 `EN / 中文` 按钮，首次打开按浏览器语言自动选择。
 
@@ -106,40 +116,21 @@ IONE NAIL 从一张纸质「会员登记表」演变而来：把会员充值、�
 <img src="screenshots/zh-m-overview.jpg" width="240"> <img src="screenshots/zh-m-members.jpg" width="240"> <img src="screenshots/zh-m-bill.jpg" width="240">
 </p>
 
-### 自己部署（约 10 分钟）
+### 快速部署（一键部署，约 10 分钟）
 
-**1. 下载代码**
+1. **注册 Supabase**（免费）：<https://supabase.com> → New project。
+2. **建数据库**：打开 [`supabase-setup.sql`](supabase-setup.sql)，把里面所有 `owner@example.com` 换成店主的登录邮箱（小写），整段粘贴到 **SQL Editor → New query → Run**。想先看效果，可以再运行 [`sql/04_demo_data.sql`](sql/04_demo_data.sql) 导入虚构演示数据。
+3. **建店主账号**：**Authentication → Users → Add user**，用同一个邮箱，勾选 Auto Confirm。员工账号之后在网页「店铺 → 员工权限」里建。
+4. **一键部署**：点 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJoeyT333%2Fione-nail&env=SUPABASE_URL,SUPABASE_ANON_KEY&envDescription=Supabase%20Project%20URL%20and%20publishable%20(anon)%20key&envLink=https%3A%2F%2Fsupabase.com%2Fdashboard%2Fproject%2F_%2Fsettings%2Fapi&project-name=ione-nail&repository-name=ione-nail)，按提示填两个值（在 Supabase **Project Settings → API** 里复制）：`SUPABASE_URL` = Project URL，`SUPABASE_ANON_KEY` = publishable（anon）key。千万不要填 `service_role` key。
+5. **登录**：用店主邮箱登录 →「店铺 → 店铺设置」里上传 Logo、设置会员等级、项目价格和标签价格，就可以开始录会员了。
 
-点右上角 **Code → Download ZIP**，或：
+**其他部署方式**
 
-```bash
-git clone https://github.com/<你的用户名>/<仓库名>.git
-```
+- **手动部署 / 任意静态托管**：直接改 `config.js` 顶部的两个值，把整个文件夹上传到任意静态网站托管；本地试用：`python3 -m http.server 8000`。
+- **中国内地访问**：用腾讯云 EdgeOne Pages 导入 GitHub 仓库，加速区域选「全球（不含中国内地）」免备案，再绑定自己的域名（默认预览域名只有 3 小时有效）。`edge-functions/` 会自动部署：`/sb/` 中转 Supabase、`/lib/` 中转前端依赖；记得把 `edge-functions/sb/[[default]].js` 里的 `UPSTREAM` 也换成你的 Project URL。
+- 没有配置数据库时，系统会自动进入「本机模式」，数据只保存在当前浏览器。
 
-**2. 创建 Supabase 数据库（免费）**
-
-1. 注册 <https://supabase.com> → New project。
-2. 打开 **SQL Editor**，依次粘贴运行：
-   - `sql/01_schema.sql` — 建表、开启实时同步、创建存作品照片的私有存储桶 `works`
-   - `sql/02_rls.sql` — 权限规则。**运行前先把里面的 `owner@example.com` 换成店主的登录邮箱（小写）**
-   - `sql/03_staff.sql` — 让管理员能在网页里创建 / 重置 / 删除员工账号
-   - `sql/04_demo_data.sql` —（可选）导入虚构演示数据：8 位会员、充值/消费记录、价格表，先体验再录真实会员
-3. **Authentication → Users → Add user**：用上面那个店主邮箱建一个账号（勾选 Auto Confirm）。之后员工账号都可以在网页「店铺 → 员工权限」里建。
-4. **Project Settings → API**：复制 Project URL 和 publishable(anon) key。
-
-**3. 填配置**
-
-编辑 `config.js`，把里面的 Supabase 地址（`DIRECT`）和 publishable key 换成你自己项目的。如果用 EdgeOne，也把 `edge-functions/sb/[[default]].js` 里的 `UPSTREAM` 换成你的 Project URL。
-
-> publishable key 本来就是公开在网页里的，数据安全靠「登录 + 行级权限」。千万不要把 `service_role` key 写进代码。
-
-**4. 上线（任选一个）**
-
-- **Vercel**（海外访问快）：把仓库导入 <https://vercel.com>，Framework 选 Other，直接 Deploy。
-- **腾讯云 EdgeOne Pages**（中国内地访问）：在 EdgeOne → Pages 导入 GitHub 仓库，加速区域选「全球（不含中国内地）」即可免备案；然后绑定一个自己的域名（默认预览域名只有 3 小时有效）。`edge-functions/` 会自动部署：`/sb/` 中转 Supabase，`/lib/` 中转前端依赖，避免内地访问不稳定。
-- **本地试用**：`python3 -m http.server 8000`，打开 <http://localhost:8000>。
-
-**5. 登录** 用店主邮箱登录 → 「店铺 → 店铺设置」里上传 Logo、设置会员等级、项目价格和标签价格，就可以开始录会员了。
+> publishable key 本来就是公开在网页里的，数据安全靠「登录 + 行级权限」。
 
 ### 关于微信里打开 / ICP 备案
 
@@ -147,12 +138,15 @@ git clone https://github.com/<你的用户名>/<仓库名>.git
 
 ### 技术栈
 
-纯原生 HTML/CSS/JS（无构建步骤）· [Supabase](https://supabase.com)（Postgres + Auth + Storage + Realtime）· [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) · Vercel / EdgeOne Pages
+纯原生 HTML/CSS/JS（无需打包）· [Supabase](https://supabase.com)（Postgres + Auth + Storage + Realtime）· [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) · Vercel / EdgeOne Pages
 
 ```
 index.html            整个前端（界面 + 逻辑 + 中英文字典）
-config.js             Supabase 地址与 key
-sql/                  数据库建表、权限、员工账号函数、演示数据
+config.js             Supabase 地址与 key（Vercel 一键部署时由环境变量自动生成）
+supabase-setup.sql    一键建库（建表 + 权限 + 员工账号函数）
+sql/                  分步 SQL 与演示数据
+demo/                 在线演示模式（/?demo，虚构数据存在浏览器本地）
+scripts/              Vercel 构建脚本：用环境变量生成 config.js
 edge-functions/       EdgeOne Pages 边缘函数（内地访问中转）
 screenshots/          README 截图
 ```

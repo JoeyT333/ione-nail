@@ -1,1 +1,5 @@
-{ "cleanUrls": true, "headers": [ { "source": "/(.*)", "headers": [ { "key": "X-Robots-Tag", "value": "noindex" } ] } ] }
+{
+  "cleanUrls": true,
+  "buildCommand": "node scripts/write-config.mjs",
+  "outputDirectory": "."
+}
